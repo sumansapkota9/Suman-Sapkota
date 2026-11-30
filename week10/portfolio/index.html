@@ -49,6 +49,11 @@ h2::after{ content:""; display:block; width:48px; height:3px; background:var(--s
 .project p{ font-size:.92rem; color:var(--ink-2); line-height:1.6; margin-bottom:12px; }
 .project a{ color:var(--cobalt); font-weight:600; text-decoration:none; }
 .project a:hover{ text-decoration:underline; }
+.jump-note{ font-size:.92rem; color:var(--ink-2); line-height:1.6; margin-bottom:14px; }
+.jump-select{ width:100%; font:inherit; font-size:1rem; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; }
+.jump-select:focus{ outline:3px solid var(--sun); }
+.jump-link{ display:inline-block; margin-top:14px; color:var(--cobalt); font-weight:600; text-decoration:none; }
+.jump-link:hover{ text-decoration:underline; }
 footer{ text-align:center; color:var(--ink-2); font-size:.9rem; line-height:1.8; }
 footer a{ color:var(--cobalt); font-weight:600; text-decoration:none; }
 .back{ display:inline-block; margin-top:16px; color:var(--cobalt); font-weight:600; text-decoration:none; }
@@ -95,6 +100,19 @@ about what makes people stop, watch and come back.</p>
 
 <section aria-labelledby="projects-h" id="work">
 <h2 id="projects-h">Projects</h2>
+<section aria-labelledby="jump-h">
+<h2 id="jump-h">Jump to a React exercise</h2>
+<p class="jump-note">Choose one of the six Week 13 React Forms exercises and open it.</p>
+<select class="jump-select" id="jumpSelect" aria-label="Jump to a React exercise">
+<option value="../../Week13%20monday/counter.html">Live Character Counter</option>
+<option value="../../Week13%20monday/contact.html">Contact Form</option>
+<option value="../../Week13%20monday/skills.html">Skills Checklist</option>
+<option value="../../Week13%20monday/feedback.html">Course Feedback</option>
+<option value="../../Week13%20monday/registration.html">Multi-Step Registration</option>
+<option value="../../Week13%20monday/profile.html">Student Profile Editor</option>
+</select>
+<a class="jump-link" id="jumpLink" href="../../Week13%20monday/counter.html">Open exercise &rarr;</a>
+</section>
 <div class="filters" role="group" aria-label="Filter projects">
 <button type="button" class="active" data-filter="all">All</button>
 <button type="button" data-filter="html-css">HTML &amp; CSS</button>
@@ -260,6 +278,15 @@ if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
 document.querySelector('.skip-link').addEventListener('click', function () {
   document.getElementById('main').focus();
 });
+
+// Jump to a React exercise: the link follows the dropdown choice.
+var jumpSelect = document.getElementById('jumpSelect');
+var jumpLink = document.getElementById('jumpLink');
+if (jumpSelect && jumpLink) {
+  jumpSelect.addEventListener('change', function () {
+    jumpLink.href = jumpSelect.value;
+  });
+}
 </script>
 </body>
 </html>
