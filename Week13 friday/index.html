@@ -148,12 +148,12 @@
   .card .links a{font-weight:700; font-size:14.5px;}
   /* Filter buttons */
   .filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
-  .filters button{
-    font-family:inherit; font-weight:700; font-size:14px; cursor:pointer;
+  .filters a{
+    font-weight:700; font-size:14px;
     border-radius:999px; padding:8px 16px; border:1px solid var(--line);
     background:#fff; color:var(--ink);
   }
-  .filters button.active{background:var(--cobalt); color:#fff; border-color:var(--cobalt);}
+  .filters a.active{background:var(--cobalt); color:#fff; border-color:var(--cobalt);}
   /* Forms */
   .field{margin-bottom:16px;}
   .field label{display:block; font-weight:700; font-size:14.5px; margin-bottom:6px;}
@@ -171,7 +171,7 @@
   .btn:disabled{opacity:.45; cursor:default;}
   .note{margin-top:18px; font-size:14.5px; color:var(--ink2);}
   .note code{font-family:"JetBrains Mono",monospace; color:var(--ink); background:var(--paper); padding:1px 6px; border-radius:6px;}
-  /* Tabs (nested workspace) */
+  /* Tabs (nested layout) */
   .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 16px;}
   .tabs a{
     font-weight:700; font-size:14.5px; color:var(--ink2);
@@ -182,12 +182,12 @@
   .try-list li{padding:8px 0; border-top:1px solid var(--line); font-size:15px; color:var(--ink2);}
   .try-list li:first-child{border-top:none;}
   .try-list a{font-weight:700;}
-  .file-list{list-style:none; margin-top:12px;}
-  .file-list li{
-    font-family:"JetBrains Mono",monospace; font-size:14px; font-weight:600;
-    padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--paper);
-    margin-top:8px;
-  }
+  .task-list{list-style:none; margin-top:12px;}
+  .task-list li{padding:9px 0; border-top:1px solid var(--line); font-size:15px; color:var(--ink2); display:flex; gap:10px; align-items:center;}
+  .task-list li:first-child{border-top:none;}
+  .task-list input{width:18px; height:18px; accent-color:var(--cobalt);}
+  .task-list li.done span{text-decoration:line-through; opacity:.65;}
+  .stars{font-size:20px; letter-spacing:2px; color:var(--sun); margin-top:10px;}
   details{
     margin-top:18px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 24px;
   }
@@ -262,7 +262,7 @@ function findProject(slug) {
   return PROJECTS.find(function (p) { return p.slug === slug; });
 }
 
-// Scroll back to the top whenever the route changes (exercise 04).
+// Scroll back to the top whenever the route changes.
 function ScrollToTop() {
   const location = useLocation();
   useEffect(function () { window.scrollTo(0, 0); }, [location.pathname]);
@@ -300,21 +300,6 @@ function HomePage() {
           </div>
         </aside>
       </header>
-      <div className="labelrow"><span>01 / Start here</span><span>Gachon University · Year 1</span></div>
-      <main className="grid">
-        <article className="card">
-          <div className="num"><span>Projects</span><span className="pill">5 cards</span></div>
-          <h2>Five projects.</h2>
-          <p>Coursework and team work, side by side. Every card opens the live page and the code behind it.</p>
-          <Link className="open" to="/projects">Browse projects &rarr;</Link>
-        </article>
-        <article className="card">
-          <div className="num"><span>Practice</span><span className="pill">4 exercises</span></div>
-          <h2>Try the routes.</h2>
-          <p>Four small exercises for the router. Follow the links and watch the address bar change.</p>
-          <Link className="open" to="/practice">Open practice &rarr;</Link>
-        </article>
-      </main>
     </div>
   );
 }
@@ -376,8 +361,11 @@ function ProjectCard(props) {
 }
 
 function ProjectsPage() {
-  const [filter, setFilter] = useState("all");
-  const shown = PROJECTS.filter(function (p) { return filter === "all" || p.filter === filter; });
+  const location = useLocation();
+  const tech = new URLSearchParams(location.search).get("tech");
+  const shown = tech ? PROJECTS.filter(function (p) { return p.tags.indexOf(tech) >= 0; }) : PROJECTS;
+  function filterLink(t) { return t ? "/projects?tech=" + t : "/projects"; }
+  function filterClass(t) { return (tech || "") === (t || "") ? "active" : ""; }
   return (
     <div>
       <div className="labelrow"><span>Selected work</span><span>{shown.length} of 5 shown</span></div>
@@ -387,10 +375,12 @@ function ProjectsPage() {
         <p className="sub">Coursework and team work, side by side. Every card opens the live page and the code behind it.</p>
       </div>
       <div className="filters" style={{marginTop: "22px"}}>
-        <button type="button" className={filter === "all" ? "active" : ""} onClick={function () { setFilter("all"); }}>All</button>
-        <button type="button" className={filter === "web" ? "active" : ""} onClick={function () { setFilter("web"); }}>Web</button>
-        <button type="button" className={filter === "formlab" ? "active" : ""} onClick={function () { setFilter("formlab"); }}>Form Lab</button>
-        <button type="button" className={filter === "api" ? "active" : ""} onClick={function () { setFilter("api"); }}>API</button>
+        <Link className={filterClass("")} to={filterLink("")}>All work</Link>
+        <Link className={filterClass("HTML")} to={filterLink("HTML")}>HTML</Link>
+        <Link className={filterClass("CSS")} to={filterLink("CSS")}>CSS</Link>
+        <Link className={filterClass("JavaScript")} to={filterLink("JavaScript")}>JavaScript</Link>
+        <Link className={filterClass("React")} to={filterLink("React")}>React</Link>
+        <Link className={filterClass("API")} to={filterLink("API")}>API</Link>
       </div>
       <main className="grid">
         {shown.map(function (p) { return <ProjectCard key={p.slug} project={p} />; })}
@@ -416,15 +406,27 @@ function NotFound() {
   );
 }
 
-function ProjectDetail(props) {
+function ProjectNotFound() {
+  return (
+    <div>
+      <div className="labelrow"><span>404</span><span>Week 13 · Friday</span></div>
+      <div className="hero-main" style={{marginTop: "0"}}>
+        <p className="kicker">404 · No such project</p>
+        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>No such<br /><span className="outline">project.</span></h1>
+        <p className="sub">No project with this address exists yet. Pick a project from the list below.</p>
+        <div className="hero-links">
+          <Link className="solid" to="/projects">Browse projects</Link>
+          <Link className="plain" to="/">Back home</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectDetail() {
   const { slug } = useParams();
-  const location = useLocation();
   const project = findProject(slug);
-  useEffect(function () {
-    if (project) { props.setSelected(slug); }
-  }, [slug]);
-  if (!project) { return <NotFound />; }
-  const from = new URLSearchParams(location.search).get("from");
+  if (!project) { return <ProjectNotFound />; }
   return (
     <div>
       <div className="labelrow"><span>{project.cat}</span><span>Project detail · /projects/{slug}</span></div>
@@ -432,14 +434,12 @@ function ProjectDetail(props) {
         <p className="kicker">{project.cat}</p>
         <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>{project.name}</h1>
         <p className="sub">{project.desc}</p>
-        {from ? <p className="note">Came from: <code>{from}</code> — the <code>?from=</code> value in the address bar.</p> : null}
         <div className="tags" style={{display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "14px"}}>
           {project.tags.map(function (t) { return <span className="tag" key={t} style={{fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", fontWeight: "600", padding: "4px 10px", borderRadius: "999px", border: "1px solid var(--line)", background: "var(--paper)"}}>{t}</span>; })}
         </div>
         <div className="hero-links">
           <a className="solid" href={project.live}>Open live project ↗</a>
           <a className="plain" href={project.source} target="_blank" rel="noopener">View source ↗</a>
-          <Link className="plain" to={"/projects/" + slug + "/workspace"}>Open the workspace &rarr;</Link>
         </div>
       </div>
       <main className="grid" style={{marginTop: "18px"}}>
@@ -459,48 +459,152 @@ function ProjectDetail(props) {
   );
 }
 
-// Nested workspace route (exercise 03). It only renders when a project is
-// selected; otherwise the guard below sends the visitor back to /projects.
-function Workspace(props) {
-  const match = useRouteMatch();
-  if (!props.selected) { return <Redirect to="/projects" />; }
-  const project = findProject(props.selected);
-  if (!project) { return <Redirect to="/projects" />; }
+// Demo reviews for one product (the MacBook Pro from the Desk Setup Builder).
+const REVIEWS = {
+  "42": {
+    "7": { text: "Fast for class work.", stars: 5 },
+    "12": { text: "Heavy in the bag.", stars: 4 }
+  }
+};
+
+function ReviewPage() {
+  const { productId, reviewId } = useParams();
+  const product = REVIEWS[productId];
+  const review = product ? product[reviewId] : null;
+  if (!review) {
+    return (
+      <div>
+        <div className="labelrow"><span>Review</span><span>/products/{productId}/reviews/{reviewId}</span></div>
+        <div className="hero-main" style={{marginTop: "0"}}>
+          <p className="kicker">Review · Not found</p>
+          <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>No such<br /><span className="outline">review.</span></h1>
+          <p className="sub">No review with that ID exists for this product.</p>
+          <div className="hero-links">
+            <Link className="solid" to="/products/42/reviews/7">Open a real review</Link>
+            <Link className="plain" to="/practice">Back to lab</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  const otherId = reviewId === "7" ? "12" : "7";
+  const stars = "★".repeat(review.stars) + "☆".repeat(5 - review.stars);
   return (
     <div>
-      <div className="labelrow"><span>Workspace · nested route</span><span>{project.name}</span></div>
+      <div className="labelrow"><span>Review</span><span>/products/{productId}/reviews/{reviewId}</span></div>
+      <div className="hero-main" style={{marginTop: "0"}}>
+        <p className="kicker">Review · Product {productId}</p>
+        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Review<br /><span className="outline">open.</span></h1>
+        <p className="sub">{review.text}</p>
+        <p className="stars">{stars}</p>
+        <p className="note">Product {productId} · Review {reviewId} · {review.stars} of 5 stars.</p>
+        <div className="hero-links">
+          <Link className="solid" to={"/products/" + productId + "/reviews/" + otherId}>Open review {otherId}</Link>
+          <Link className="plain" to="/practice">Back to lab</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HistoryPage() {
+  const location = useLocation();
+  const history = useHistory();
+  const mode = new URLSearchParams(location.search).get("mode") || "push";
+  const [request, setRequest] = useState("");
+  const [sent, setSent] = useState(false);
+  function changeMode(value) {
+    if (value === "replace") { history.replace("/practice/history?mode=replace"); }
+    else { history.push("/practice/history?mode=push"); }
+  }
+  function submitForm(e) {
+    e.preventDefault();
+    console.log({ mode: mode, request: request });
+    setSent(true);
+  }
+  return (
+    <div>
+      <div className="labelrow"><span>Practice</span><span>/practice/history?mode={mode}</span></div>
+      <div className="hero-main" style={{marginTop: "0"}}>
+        <p className="kicker">Practice form</p>
+        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Replace<br /><span className="outline">or push.</span></h1>
+        <p className="sub">Replace swaps the current history entry. Push adds a new one. Try the back button after each — Replace skips this page, Push comes back to it.</p>
+      </div>
+      <div className="labelrow"><span>Practice form</span><span>Mode: {mode}</span></div>
+      <div className="card">
+        <h2>Practice form</h2>
+        <form onSubmit={submitForm} style={{marginTop: "18px"}}>
+          <div className="field">
+            <label>History mode</label>
+            <div>
+              <label style={{display: "inline-block", marginRight: "18px", fontWeight: "600"}}>
+                <input type="radio" name="mode" checked={mode === "replace"} onChange={function () { changeMode("replace"); }} /> Replace
+              </label>
+              <label style={{display: "inline-block", fontWeight: "600"}}>
+                <input type="radio" name="mode" checked={mode === "push"} onChange={function () { changeMode("push"); }} /> Push
+              </label>
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="history-request">Request</label>
+            <input id="history-request" type="text" value={request} placeholder="Type a practice request" onChange={function (e) { setRequest(e.target.value); setSent(false); }} />
+          </div>
+          <button className="btn" type="submit">Submit practice request</button>
+        </form>
+        {sent ? <p className="note">Practice request logged to the console. No data was sent anywhere.</p> : null}
+        <p className="note"><Link to="/practice">&larr; Back to lab</Link></p>
+      </div>
+    </div>
+  );
+}
+
+function LayoutPage() {
+  const match = useRouteMatch();
+  const [tasks, setTasks] = useState([
+    { text: "Open every Practice link", done: true },
+    { text: "Try a missing review", done: false },
+    { text: "Open the Settings tab", done: false }
+  ]);
+  const doneCount = tasks.filter(function (t) { return t.done; }).length;
+  function toggleTask(i) {
+    setTasks(tasks.map(function (t, j) { return j === i ? { text: t.text, done: !t.done } : t; }));
+  }
+  return (
+    <div>
+      <div className="labelrow"><span>Workspace · nested route</span><span>Practice session</span></div>
       <div className="card">
         <div className="num"><span>Workspace</span><span className="pill">Nested</span></div>
-        <h2>Workspace — {project.name}</h2>
-        <p>This page is available only when a project is selected. Pick a project first, then use the nested workspace links. This route is a child of the selected project — the workspace links stay inside the project.</p>
+        <h2>Workspace.</h2>
+        <p>One layout route with three child pages inside it. The tabs below are nested routes — the address changes, the workspace stays.</p>
         <div className="tabs">
           <NavLink exact to={match.url} activeClassName="now">Overview</NavLink>
-          <NavLink to={match.url + "/files"} activeClassName="now">Files (3)</NavLink>
-          <NavLink to={match.url + "/review"} activeClassName="now">Review (2)</NavLink>
+          <NavLink to={match.url + "/activities"} activeClassName="now">Activities</NavLink>
+          <NavLink to={match.url + "/settings"} activeClassName="now">Settings</NavLink>
         </div>
         <Switch>
           <Route exact path={match.path}>
-            <p style={{color: "var(--ink2)", fontSize: "15px"}}>Overview — {project.name}. {project.desc} The live page and the source code sit on the project page, one step up.</p>
-            <p style={{marginTop: "12px"}}><Link to={"/projects/" + project.slug}>&larr; Back to the project page</Link></p>
+            <p style={{color: "var(--ink2)", fontSize: "15px"}}>Nothing here yet — open the Activities tab.</p>
           </Route>
-          <Route path={match.path + "/files"}>
-            <ul className="file-list">
-              <li>index.html</li>
-              <li>style.css</li>
-              <li>app.js</li>
+          <Route path={match.path + "/activities"}>
+            <p style={{color: "var(--ink2)", fontSize: "15px", fontWeight: "700"}}>{doneCount}/3 tasks completed</p>
+            <ul className="task-list">
+              {tasks.map(function (t, i) {
+                return (
+                  <li key={t.text} className={t.done ? "done" : ""}>
+                    <input type="checkbox" checked={t.done} onChange={function () { toggleTask(i); }} />
+                    <span>{t.text}</span>
+                  </li>
+                );
+              })}
             </ul>
-            <p className="note">Demo list — the real files live in the repo linked on the project page.</p>
           </Route>
-          <Route path={match.path + "/review"}>
-            <ul className="try-list">
-              <li>All links on this page open the right place.</li>
-              <li>The page still works after a refresh.</li>
-            </ul>
-            <p className="note">Two checks for any route: the links land right, and a refresh keeps the page.</p>
+          <Route path={match.path + "/settings"}>
+            <p style={{color: "var(--ink2)", fontSize: "15px"}}>Appearance — Default.</p>
+            <p className="note">One setting for now: the layout keeps the navigation and the footer in reach on every child page.</p>
           </Route>
         </Switch>
       </div>
-      <p className="note" style={{marginTop: "18px"}}><Link to="/practice">&larr; Back to Practice</Link></p>
+      <p className="note" style={{marginTop: "18px"}}><Link to="/practice">&larr; Back to lab</Link></p>
     </div>
   );
 }
@@ -552,8 +656,14 @@ function ContactPage() {
   );
 }
 
-function PracticePage(props) {
-  const history = useHistory();
+function PracticePage() {
+  const location = useLocation();
+  const [count, setCount] = useState(0);
+  const [note, setNote] = useState("");
+  const [loadedAt] = useState(function () { return new Date().toLocaleTimeString(); });
+  const via = new URLSearchParams(location.search).get("via") || new URLSearchParams(window.location.search).get("via");
+  const pageUrl = window.location.href.split("#")[0].split("?")[0];
+  const anchorHref = pageUrl + "?via=anchor#/practice";
   return (
     <div>
       <div className="labelrow"><span>Friday · Week 13 / React Router</span><span>4 exercises</span></div>
@@ -564,84 +674,77 @@ function PracticePage(props) {
         <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
         <div className="chips">
           <span className="chip"><b>4</b> exercises</span>
-          <span className="chip">NavLink</span>
+          <span className="chip">Link vs anchor</span>
           <span className="chip">params</span>
-          <span className="chip">nested routes</span>
-          <span className="chip">404</span>
+          <span className="chip">history</span>
+          <span className="chip">layout</span>
         </div>
       </div>
 
-      <div className="labelrow"><span>01 / Navigation</span><span>NavLink</span></div>
+      <div className="labelrow"><span>01 / Link vs anchor</span><span>State stays?</span></div>
       <div className="card">
-        <div className="num"><span>Exercise 01</span><span className="pill">NavLink</span></div>
-        <h2>Use NavLink for the main navigation</h2>
-        <p>The top navigation uses NavLink, so the page you are on stays highlighted. Click a link, then refresh the page — the highlight stays on the right link.</p>
-        <ul className="try-list">
-          <li><Link to="/projects">Try project 2</Link> — open the Projects page, then a project card.</li>
-          <li><Link to="/contact">Go to Contact</Link> — the Contact link turns active.</li>
-          <li><Link to="/practice">Go to Practice</Link> — back here, Practice stays active.</li>
-          <li><Link to="/no-such-page">Try an unknown route</Link> — the 404 page appears.</li>
-        </ul>
+        <div className="num"><span>Exercise 01</span><span className="pill">Link vs anchor</span></div>
+        <h2>Link keeps the page, anchor reloads it</h2>
+        <p>Press +1, type a note, then try both links. Link changes only the address — the counter and the note stay. The anchor loads a fresh document — the counter and the note start again.</p>
+        <p className="note">This page loaded at <code>{loadedAt}</code>. Link keeps that time; the anchor shows a new one.</p>
+        <div className="field" style={{marginTop: "16px"}}>
+          <label htmlFor="link-note">Link test note</label>
+          <input id="link-note" type="text" value={note} placeholder="Type a note" onChange={function (e) { setNote(e.target.value); }} />
+        </div>
+        <p className="note">Counter: <code>{count}</code></p>
+        <div style={{display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px"}}>
+          <button className="btn" type="button" onClick={function () { setCount(count + 1); }}>+1</button>
+          <Link className="btn ghost" to="/practice?via=link" style={{textDecoration: "none", padding: "10px 16px"}}>Go by Link</Link>
+          <a className="btn ghost" href={anchorHref} style={{textDecoration: "none", padding: "10px 16px"}}>Go by anchor</a>
+        </div>
+        {via === "link" ? <p className="note">You are using Link. State stayed on the page, so the counter stayed at {count}.</p> : null}
+        {via === "anchor" ? <p className="note">Anchor started a fresh document. This component initialized its state again.</p> : null}
       </div>
 
-      <div className="labelrow"><span>02 / Params</span><span>useParams + search</span></div>
+      <div className="labelrow"><span>02 / Params</span><span>useParams</span></div>
       <div className="card">
         <div className="num"><span>Exercise 02</span><span className="pill">Params</span></div>
-        <h2>Read URL params and search params</h2>
-        <p>Each project page reads its slug from the URL. The <code>?from=</code> value says where the link came from.</p>
+        <h2>Read params from the URL</h2>
+        <p>Review pages read the product and the review from the address. A real ID opens the review; a missing ID shows the not-found page instead.</p>
         <ul className="try-list">
-          <li><Link to="/projects/react-forms-lab?from=practice">Project 1</Link> — the detail page shows “Came from: practice”.</li>
-          <li><Link to="/projects/bihe-com?from=practice">Project 2</Link></li>
-          <li><Link to="/projects/book-search?from=practice">Project 3</Link></li>
-          <li><a href="#" onClick={function (e) { e.preventDefault(); history.goBack(); }}>Back to Practice</a> — goes one step back in the browser history.</li>
-          <li><Link to="/projects/not-a-real-project?from=practice">Try a broken project link</Link> — an unknown slug shows the 404 page, not a blank page.</li>
+          <li><Link to="/products/42/reviews/7">Open review 7</Link> — product 42, review 7.</li>
+          <li><Link to="/products/42/reviews/12">Open review 12</Link> — the other review for the same product.</li>
+          <li><Link to="/products/42/reviews/999">Try a missing review</Link> — no review with that ID exists.</li>
         </ul>
       </div>
 
-      <div className="labelrow"><span>03 / Nested routes</span><span>Guarded</span></div>
+      <div className="labelrow"><span>03 / History</span><span>Replace vs push</span></div>
       <div className="card">
-        <div className="num"><span>Exercise 03</span><span className="pill">Nested</span></div>
-        <h2>Nest the workspace route</h2>
-        <p>The workspace is a nested route inside a project. It only exists when a project is selected. Pick a project first, then open its workspace.</p>
-        <p className="note">Selected project right now: <code>{props.selected ? props.selected : "none"}</code></p>
-        <div style={{marginTop: "12px"}}>
-          <button className="btn ghost" type="button" onClick={function () { props.setSelected(null); }}>Clear the selected project</button>
-        </div>
+        <div className="num"><span>Exercise 03</span><span className="pill">History</span></div>
+        <h2>Replace swaps, push adds</h2>
+        <p>Both links open the same practice form with a different mode in the address. Replace swaps the current history entry; push adds a new one. Try the back button after each.</p>
         <ul className="try-list">
-          <li><Link to="/projects/react-forms-lab/workspace">Try the workspace before choosing a project</Link> — the guard sends you back to Projects when nothing is selected.</li>
-          <li><Link to="/projects/react-forms-lab">Go to project 1</Link> — visiting a project selects it.</li>
-          <li><Link to="/projects/bihe-com">Go to project 2</Link></li>
-          <li><Link to="/projects/book-search">Go to project 3</Link></li>
-          <li><Link to={props.selected ? "/projects/" + props.selected + "/workspace" : "/projects/react-forms-lab/workspace"}>Open the workspace</Link> — opens the workspace of the selected project.</li>
+          <li><Link to="/practice/history?mode=replace">Open in Replace mode</Link> — the form opens with Replace checked.</li>
+          <li><Link to="/practice/history?mode=push">Open in Push mode</Link> — the form opens with Push checked.</li>
         </ul>
       </div>
 
-      <div className="labelrow"><span>04 / Scroll + 404</span><span>Every route</span></div>
+      <div className="labelrow"><span>04 / Layout</span><span>Nested routes</span></div>
       <div className="card">
-        <div className="num"><span>Exercise 04</span><span className="pill">Scroll · 404</span></div>
-        <h2>Restore scroll and handle 404s</h2>
-        <p>Long pages return to the top when the route changes. Unknown addresses show a helpful 404 page.</p>
+        <div className="num"><span>Exercise 04</span><span className="pill">Layout</span></div>
+        <h2>Nest the layout route</h2>
+        <p>One workspace route with three child pages inside it: Overview, Activities, Settings. The tabs are nested routes — the address changes, the workspace stays.</p>
         <ul className="try-list">
-          <li><Link to="/projects/react-forms-lab">Project 1</Link></li>
-          <li><Link to="/projects/bihe-com">Project 2</Link></li>
-          <li><Link to="/projects/book-search">Project 3</Link></li>
-          <li><Link to="/projects/not-a-real-project">Project 404</Link></li>
-          <li><Link to="/contact">Go to the contact form</Link></li>
-          <li><Link to={props.selected ? "/projects/" + props.selected + "/workspace/review" : "/projects/react-forms-lab/workspace"}>Review page</Link> — the Review tab of the workspace.</li>
+          <li><Link to="/practice/layout">Open workspace</Link> — the Overview tab.</li>
+          <li><Link to="/practice/layout/settings">Jump to Settings</Link> — straight to the Settings child route.</li>
         </ul>
-        <p className="note">Every page keeps the main navigation and the footer within reach, without scrolling back to the top.</p>
+        <p className="note">Scroll restore runs on every route change, and unknown addresses show the 404 page.</p>
       </div>
 
       <details>
         <summary>How the routes are set up · see the code</summary>
-        <pre>{`<HashRouter>\n  <Switch>\n    <Route exact path="/" component={HomePage} />\n    <Route exact path="/about" component={AboutPage} />\n    <Route exact path="/projects" component={ProjectsPage} />\n    <Route path="/projects/:slug/workspace" component={Workspace} />\n    <Route path="/projects/:slug" component={ProjectDetail} />\n    <Route exact path="/contact" component={ContactPage} />\n    <Route exact path="/practice" component={PracticePage} />\n    <Route component={NotFound} />\n  </Switch>\n</HashRouter>\n\n// The workspace route sits above the detail route:\n// /projects/:slug would also match /projects/x/workspace,\n// so the longer path is checked first.`}</pre>
+        <pre>{`<HashRouter>\n  <Switch>\n    <Route exact path="/" component={HomePage} />\n    <Route exact path="/about" component={AboutPage} />\n    <Route exact path="/projects" component={ProjectsPage} />\n    <Route path="/projects/:slug" component={ProjectDetail} />\n    <Route exact path="/contact" component={ContactPage} />\n    <Route exact path="/practice" component={PracticePage} />\n    <Route exact path="/practice/history" component={HistoryPage} />\n    <Route path="/products/:productId/reviews/:reviewId" component={ReviewPage} />\n    <Route path="/practice/layout" component={LayoutPage} />\n    <Route component={NotFound} />\n  </Switch>\n</HashRouter>\n\n// Filters and modes live in the address:\n// /projects?tech=React filters by tag,\n// /practice/history?mode=replace picks the history mode.`}</pre>
       </details>
     </div>
   );
 }
 
 function App() {
-  const [selected, setSelected] = useState(null);
   return (
     <HashRouter>
       <ScrollToTop />
@@ -662,10 +765,12 @@ function App() {
             <Route exact path="/" component={HomePage} />
             <Route exact path="/about" component={AboutPage} />
             <Route exact path="/projects" component={ProjectsPage} />
-            <Route path="/projects/:slug/workspace" render={function () { return <Workspace selected={selected} />; }} />
-            <Route path="/projects/:slug" render={function () { return <ProjectDetail setSelected={setSelected} />; }} />
+            <Route path="/projects/:slug" component={ProjectDetail} />
             <Route exact path="/contact" component={ContactPage} />
-            <Route exact path="/practice" render={function () { return <PracticePage selected={selected} setSelected={setSelected} />; }} />
+            <Route exact path="/practice" component={PracticePage} />
+            <Route exact path="/practice/history" component={HistoryPage} />
+            <Route path="/products/:productId/reviews/:reviewId" component={ReviewPage} />
+            <Route path="/practice/layout" component={LayoutPage} />
             <Route component={NotFound} />
           </Switch>
         </main>
