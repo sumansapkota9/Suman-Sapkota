@@ -85,11 +85,9 @@
   }
   .sidebox .side-big mark{background:var(--sun); color:var(--ink); padding:2px 8px; border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
   .sidebox p{color:#C7D2FE; font-size:15px;}
-  .mono{
-    width:96px; height:96px; border-radius:50%; background:var(--sun); color:var(--ink);
-    display:flex; align-items:center; justify-content:center;
-    font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:34px;
-    border:3px solid #fff;
+  .mono-photo{
+    width:96px; height:96px; border-radius:50%; object-fit:cover;
+    border:3px solid #fff; background:var(--sun); display:block;
   }
   .mono-cap{color:#C7D2FE; font-size:13.5px; font-weight:600;}
   .stats{display:flex; gap:18px; flex-wrap:wrap;}
@@ -302,7 +300,7 @@ function HomePage() {
           </div>
         </div>
         <aside className="sidebox">
-          <div className="mono">SS</div>
+          <img className="mono-photo" src="../week10/portfolio/portrait.png" alt="Portrait photo of Suman Sapkota" />
           <p className="mono-cap">Suman Sapkota · Based in South Korea</p>
           <p className="side-kicker">One portfolio. Five routes.</p>
           <p className="side-big">Every page has<br /><mark>its own address.</mark></p>
