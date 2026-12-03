@@ -188,6 +188,19 @@
   .task-list input{width:18px; height:18px; accent-color:var(--cobalt);}
   .task-list li.done span{text-decoration:line-through; opacity:.65;}
   .stars{font-size:20px; letter-spacing:2px; color:var(--sun); margin-top:10px;}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  .metric{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
+  .metric span{font-size:13px; font-weight:600; color:var(--ink2); display:block; margin-bottom:4px;}
+  .metric b{font-family:"Bricolage Grotesque",sans-serif; font-size:26px; line-height:1.15; word-break:break-all;}
+  .codebox{margin-top:16px; background:#0A1129; color:#C7D2FE; border-radius:12px; padding:14px 16px; overflow-x:auto; font-family:"JetBrains Mono",monospace; font-size:13px; line-height:1.6; white-space:pre;}
+  .crumbs{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:14px 0;}
+  .crumbs span{font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--paper);}
+  .crumbs span.on{background:var(--cobalt); color:#fff; border-color:var(--cobalt);}
+  .crumbs i{font-style:normal; color:var(--ink2);}
+  .shell{margin-top:14px; display:grid; gap:10px;}
+  .shell .row{border:1px solid var(--line); border-radius:12px; padding:12px 16px; background:var(--paper); font-size:14.5px; text-align:center; font-weight:600;}
+  .shell .row.mid{background:#fff; border:2px solid var(--cobalt);}
+  .shell .row.mid code{font-family:"JetBrains Mono",monospace; color:var(--cobalt);}
   details{
     margin-top:18px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 24px;
   }
@@ -459,18 +472,27 @@ function ProjectDetail() {
   );
 }
 
-// Demo reviews for one product (the MacBook Pro from the Desk Setup Builder).
+// Demo reviews for two products (from the Desk Setup Builder).
 const REVIEWS = {
   "42": {
-    "7": { text: "Fast for class work.", stars: 5 },
-    "12": { text: "Heavy in the bag.", stars: 4 }
+    name: "MacBook Pro 16-inch",
+    reviews: {
+      "7": { text: "Fast for class work.", stars: 5 },
+      "12": { text: "Heavy in the bag.", stars: 4 }
+    }
+  },
+  "8": {
+    name: "Mechanical Keyboard",
+    reviews: {
+      "5": { text: "Quiet keys, good for night work.", stars: 4 }
+    }
   }
 };
 
 function ReviewPage() {
   const { productId, reviewId } = useParams();
   const product = REVIEWS[productId];
-  const review = product ? product[reviewId] : null;
+  const review = product ? product.reviews[reviewId] : null;
   if (!review) {
     return (
       <div>
@@ -487,19 +509,22 @@ function ReviewPage() {
       </div>
     );
   }
-  const otherId = reviewId === "7" ? "12" : "7";
+  const ids = Object.keys(product.reviews);
+  const otherId = ids.find(function (id) { return id !== reviewId; });
+  const otherLink = otherId ? ("/products/" + productId + "/reviews/" + otherId) : "/products/42/reviews/7";
+  const otherLabel = otherId ? ("Open review " + otherId) : "Open review 7";
   const stars = "★".repeat(review.stars) + "☆".repeat(5 - review.stars);
   return (
     <div>
       <div className="labelrow"><span>Review</span><span>/products/{productId}/reviews/{reviewId}</span></div>
       <div className="hero-main" style={{marginTop: "0"}}>
-        <p className="kicker">Review · Product {productId}</p>
+        <p className="kicker">Review · {product.name}</p>
         <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Review<br /><span className="outline">open.</span></h1>
         <p className="sub">{review.text}</p>
         <p className="stars">{stars}</p>
-        <p className="note">Product {productId} · Review {reviewId} · {review.stars} of 5 stars.</p>
+        <p className="note">{product.name} · Product {productId} · Review {reviewId} · {review.stars} of 5 stars.</p>
         <div className="hero-links">
-          <Link className="solid" to={"/products/" + productId + "/reviews/" + otherId}>Open review {otherId}</Link>
+          <Link className="solid" to={otherLink}>{otherLabel}</Link>
           <Link className="plain" to="/practice">Back to lab</Link>
         </div>
       </div>
@@ -512,7 +537,6 @@ function HistoryPage() {
   const history = useHistory();
   const mode = new URLSearchParams(location.search).get("mode") || "push";
   const [request, setRequest] = useState("");
-  const [sent, setSent] = useState(false);
   function changeMode(value) {
     if (value === "replace") { history.replace("/practice/history?mode=replace"); }
     else { history.push("/practice/history?mode=push"); }
@@ -520,7 +544,8 @@ function HistoryPage() {
   function submitForm(e) {
     e.preventDefault();
     console.log({ mode: mode, request: request });
-    setSent(true);
+    if (mode === "replace") { history.replace("/practice/success"); }
+    else { history.push("/practice/success"); }
   }
   return (
     <div>
@@ -528,7 +553,10 @@ function HistoryPage() {
       <div className="hero-main" style={{marginTop: "0"}}>
         <p className="kicker">Practice form</p>
         <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Replace<br /><span className="outline">or push.</span></h1>
-        <p className="sub">Replace swaps the current history entry. Push adds a new one. Try the back button after each — Replace skips this page, Push comes back to it.</p>
+        <p className="sub">Replace swaps the current history entry. Push adds a new one. Submit the form, then try the back button — Replace skips this page, Push comes back to it.</p>
+        <div className="crumbs">
+          <span>Practice</span><i>&rarr;</i><span className="on">Form</span><i>&rarr;</i><span>Success</span>
+        </div>
       </div>
       <div className="labelrow"><span>Practice form</span><span>Mode: {mode}</span></div>
       <div className="card">
@@ -547,12 +575,32 @@ function HistoryPage() {
           </div>
           <div className="field">
             <label htmlFor="history-request">Request</label>
-            <input id="history-request" type="text" value={request} placeholder="Type a practice request" onChange={function (e) { setRequest(e.target.value); setSent(false); }} />
+            <input id="history-request" type="text" value={request} placeholder="Type a practice request" onChange={function (e) { setRequest(e.target.value); }} />
           </div>
           <button className="btn" type="submit">Submit practice request</button>
         </form>
-        {sent ? <p className="note">Practice request logged to the console. No data was sent anywhere.</p> : null}
+        <p className="note">Submitting opens a real React Router page. Press Back to compare the two modes.</p>
         <p className="note"><Link to="/practice">&larr; Back to lab</Link></p>
+      </div>
+    </div>
+  );
+}
+
+function SuccessPage() {
+  return (
+    <div>
+      <div className="labelrow"><span>Practice</span><span>/practice/success</span></div>
+      <div className="hero-main" style={{marginTop: "0"}}>
+        <p className="kicker">Practice · Success</p>
+        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Practice<br /><span className="outline">submitted.</span></h1>
+        <p className="sub">The form sent and the router moved here. Press Back: with Replace, the form is gone from history; with Push, Back returns to the form.</p>
+        <div className="crumbs">
+          <span>Practice</span><i>&rarr;</i><span>Form</span><i>&rarr;</i><span className="on">Success</span>
+        </div>
+        <div className="hero-links">
+          <Link className="solid" to="/practice">Back to lab</Link>
+          <Link className="plain" to="/practice/history?mode=push">Open the form again</Link>
+        </div>
       </div>
     </div>
   );
@@ -560,6 +608,7 @@ function HistoryPage() {
 
 function LayoutPage() {
   const match = useRouteMatch();
+  const [title, setTitle] = useState("Practice session");
   const [tasks, setTasks] = useState([
     { text: "Open every Practice link", done: true },
     { text: "Try a missing review", done: false },
@@ -571,11 +620,21 @@ function LayoutPage() {
   }
   return (
     <div>
-      <div className="labelrow"><span>Workspace · nested route</span><span>Practice session</span></div>
+      <div className="labelrow"><span>Workspace · nested route</span><span>{title}</span></div>
       <div className="card">
         <div className="num"><span>Workspace</span><span className="pill">Nested</span></div>
         <h2>Workspace.</h2>
         <p>One layout route with three child pages inside it. The tabs below are nested routes — the address changes, the workspace stays.</p>
+        <div className="field" style={{marginTop: "16px"}}>
+          <label htmlFor="workspace-title">Workspace title</label>
+          <input id="workspace-title" type="text" value={title} onChange={function (e) { setTitle(e.target.value); }} />
+        </div>
+        <p className="note">Rename the workspace, then switch tabs — the name stays because the parent never unmounts.</p>
+        <div className="shell">
+          <div className="row">Shared workspace header</div>
+          <div className="row mid">Matched child · <code>&lt;Outlet /&gt;</code></div>
+          <div className="row">Shared footer</div>
+        </div>
         <div className="tabs">
           <NavLink exact to={match.url} activeClassName="now">Overview</NavLink>
           <NavLink to={match.url + "/activities"} activeClassName="now">Activities</NavLink>
@@ -660,10 +719,18 @@ function PracticePage() {
   const location = useLocation();
   const [count, setCount] = useState(0);
   const [note, setNote] = useState("");
-  const [loadedAt] = useState(function () { return new Date().toLocaleTimeString(); });
+  const [startedAt] = useState(function () { return Date.now(); });
   const via = new URLSearchParams(location.search).get("via") || new URLSearchParams(window.location.search).get("via");
   const pageUrl = window.location.href.split("#")[0].split("?")[0];
   const anchorHref = pageUrl + "?via=anchor#/practice";
+  const [productId, setProductId] = useState("42");
+  const [reviewId, setReviewId] = useState("7");
+  const productIds = Object.keys(REVIEWS);
+  const reviewIds = Object.keys(REVIEWS[productId].reviews);
+  function changeProduct(id) {
+    setProductId(id);
+    setReviewId(Object.keys(REVIEWS[id].reviews)[0]);
+  }
   return (
     <div>
       <div className="labelrow"><span>Friday · Week 13 / React Router</span><span>4 exercises</span></div>
@@ -681,64 +748,93 @@ function PracticePage() {
         </div>
       </div>
 
-      <div className="labelrow"><span>01 / Link vs anchor</span><span>State stays?</span></div>
+      <main className="grid" style={{marginTop: "22px"}}>
       <div className="card">
         <div className="num"><span>Exercise 01</span><span className="pill">Link vs anchor</span></div>
         <h2>Link keeps the page, anchor reloads it</h2>
-        <p>Press +1, type a note, then try both links. Link changes only the address — the counter and the note stay. The anchor loads a fresh document — the counter and the note start again.</p>
-        <p className="note">This page loaded at <code>{loadedAt}</code>. Link keeps that time; the anchor shows a new one.</p>
-        <div className="field" style={{marginTop: "16px"}}>
-          <label htmlFor="link-note">Link test note</label>
-          <input id="link-note" type="text" value={note} placeholder="Type a note" onChange={function (e) { setNote(e.target.value); }} />
+        <p>Add a point and write a short practice note, then try each navigation method.</p>
+        <div className="duo">
+          <div className="metric"><span>State counter</span><b>{count}</b></div>
+          <div className="metric"><span>Document start (ms)</span><b>{startedAt}</b></div>
         </div>
-        <p className="note">Counter: <code>{count}</code></p>
+        <div className="field" style={{marginTop: "16px"}}>
+          <label htmlFor="link-note">Practice note</label>
+          <input id="link-note" type="text" value={note} placeholder="Something to remember..." onChange={function (e) { setNote(e.target.value); }} />
+        </div>
         <div style={{display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px"}}>
-          <button className="btn" type="button" onClick={function () { setCount(count + 1); }}>+1</button>
+          <button className="btn" type="button" onClick={function () { setCount(count + 1); }}>Count: {count} · +1</button>
           <Link className="btn ghost" to="/practice?via=link" style={{textDecoration: "none", padding: "10px 16px"}}>Go by Link</Link>
           <a className="btn ghost" href={anchorHref} style={{textDecoration: "none", padding: "10px 16px"}}>Go by anchor</a>
         </div>
         {via === "link" ? <p className="note">You are using Link. State stayed on the page, so the counter stayed at {count}.</p> : null}
         {via === "anchor" ? <p className="note">Anchor started a fresh document. This component initialized its state again.</p> : null}
+        <p className="note">Try Link first and compare the result with Anchor.</p>
+        <div className="codebox">{"<Link to=\"/practice?via=link\">Go by Link</Link>\n<a href=\"?via=anchor\">Go by anchor</a>"}</div>
       </div>
 
-      <div className="labelrow"><span>02 / Params</span><span>useParams</span></div>
       <div className="card">
         <div className="num"><span>Exercise 02</span><span className="pill">Params</span></div>
         <h2>Read params from the URL</h2>
-        <p>Review pages read the product and the review from the address. A real ID opens the review; a missing ID shows the not-found page instead.</p>
-        <ul className="try-list">
-          <li><Link to="/products/42/reviews/7">Open review 7</Link> — product 42, review 7.</li>
-          <li><Link to="/products/42/reviews/12">Open review 12</Link> — the other review for the same product.</li>
-          <li><Link to="/products/42/reviews/999">Try a missing review</Link> — no review with that ID exists.</li>
-        </ul>
+        <p>One route, two variable segments. Pick a sample product and review.</p>
+        <div className="field" style={{marginTop: "16px"}}>
+          <label htmlFor="pick-product">Product</label>
+          <select id="pick-product" className="jump-select" value={productId} onChange={function (e) { changeProduct(e.target.value); }}>
+            {productIds.map(function (id) { return <option key={id} value={id}>{REVIEWS[id].name} · #{id}</option>; })}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="pick-review">Review</label>
+          <select id="pick-review" className="jump-select" value={reviewId} onChange={function (e) { setReviewId(e.target.value); }}>
+            {reviewIds.map(function (id) { return <option key={id} value={id}>#{id} · {REVIEWS[productId].reviews[id].text}</option>; })}
+          </select>
+        </div>
+        <p className="note"><code>/products/{productId}/reviews/{reviewId}</code></p>
+        <div style={{display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px"}}>
+          <Link className="btn" to={"/products/" + productId + "/reviews/" + reviewId} style={{textDecoration: "none", padding: "10px 16px"}}>Open this review</Link>
+          <Link className="btn ghost" to="/products/42/reviews/999" style={{textDecoration: "none", padding: "10px 16px"}}>Try a missing review</Link>
+        </div>
+        <p className="note">The two route values come from the URL as strings. A component can use them to find the matching record.</p>
+        <div className="codebox">{"const { productId, reviewId } = useParams()"}</div>
       </div>
 
-      <div className="labelrow"><span>03 / History</span><span>Replace vs push</span></div>
       <div className="card">
         <div className="num"><span>Exercise 03</span><span className="pill">History</span></div>
         <h2>Replace swaps, push adds</h2>
-        <p>Both links open the same practice form with a different mode in the address. Replace swaps the current history entry; push adds a new one. Try the back button after each.</p>
-        <ul className="try-list">
-          <li><Link to="/practice/history?mode=replace">Open in Replace mode</Link> — the form opens with Replace checked.</li>
-          <li><Link to="/practice/history?mode=push">Open in Push mode</Link> — the form opens with Push checked.</li>
-        </ul>
+        <p>Redirect after submitting. See the difference between push and replace.</p>
+        <div className="crumbs">
+          <span className="on">Practice</span><i>&rarr;</i><span>Form</span><i>&rarr;</i><span>Success</span>
+        </div>
+        <p>Push adds Success. Replace takes the Form entry's place. The browser can prove it.</p>
+        <div style={{display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px"}}>
+          <Link className="btn" to="/practice/history?mode=replace" style={{textDecoration: "none", padding: "10px 16px"}}>Open in Replace mode</Link>
+          <Link className="btn ghost" to="/practice/history?mode=push" style={{textDecoration: "none", padding: "10px 16px"}}>Open in Push mode</Link>
+        </div>
+        <p className="note">The successful submission opens a real React Router page. Press Back to compare the two modes.</p>
+        <div className="codebox">{"navigate(\"/practice/success\", { replace: true })"}</div>
       </div>
 
-      <div className="labelrow"><span>04 / Layout</span><span>Nested routes</span></div>
       <div className="card">
         <div className="num"><span>Exercise 04</span><span className="pill">Layout</span></div>
         <h2>Nest the layout route</h2>
-        <p>One workspace route with three child pages inside it: Overview, Activities, Settings. The tabs are nested routes — the address changes, the workspace stays.</p>
-        <ul className="try-list">
-          <li><Link to="/practice/layout">Open workspace</Link> — the Overview tab.</li>
-          <li><Link to="/practice/layout/settings">Jump to Settings</Link> — straight to the Settings child route.</li>
-        </ul>
-        <p className="note">Scroll restore runs on every route change, and unknown addresses show the 404 page.</p>
+        <p>Keep a parent layout mounted while switching between child routes.</p>
+        <div className="shell">
+          <div className="row">Shared workspace header</div>
+          <div className="row mid">Matched child · <code>&lt;Outlet /&gt;</code></div>
+          <div className="row">Shared footer</div>
+        </div>
+        <p className="note">Change the workspace title, then navigate between its three subpages. The parent title stays because the parent remains mounted.</p>
+        <div style={{display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px"}}>
+          <Link className="btn" to="/practice/layout" style={{textDecoration: "none", padding: "10px 16px"}}>Open workspace</Link>
+          <Link className="btn ghost" to="/practice/layout/settings" style={{textDecoration: "none", padding: "10px 16px"}}>Jump to Settings</Link>
+        </div>
+        <div className="codebox">{"<Route path=\"/practice/layout\" component={LayoutPage} />\n// LayoutPage renders the tabs + <Switch> for its children"}</div>
       </div>
+      </main>
+      <p className="note">Scroll restore runs on every route change, and unknown addresses show the 404 page.</p>
 
       <details>
         <summary>How the routes are set up · see the code</summary>
-        <pre>{`<HashRouter>\n  <Switch>\n    <Route exact path="/" component={HomePage} />\n    <Route exact path="/about" component={AboutPage} />\n    <Route exact path="/projects" component={ProjectsPage} />\n    <Route path="/projects/:slug" component={ProjectDetail} />\n    <Route exact path="/contact" component={ContactPage} />\n    <Route exact path="/practice" component={PracticePage} />\n    <Route exact path="/practice/history" component={HistoryPage} />\n    <Route path="/products/:productId/reviews/:reviewId" component={ReviewPage} />\n    <Route path="/practice/layout" component={LayoutPage} />\n    <Route component={NotFound} />\n  </Switch>\n</HashRouter>\n\n// Filters and modes live in the address:\n// /projects?tech=React filters by tag,\n// /practice/history?mode=replace picks the history mode.`}</pre>
+        <pre>{`<HashRouter>\n  <Switch>\n    <Route exact path="/" component={HomePage} />\n    <Route exact path="/about" component={AboutPage} />\n    <Route exact path="/projects" component={ProjectsPage} />\n    <Route path="/projects/:slug" component={ProjectDetail} />\n    <Route exact path="/contact" component={ContactPage} />\n    <Route exact path="/practice" component={PracticePage} />\n    <Route exact path="/practice/history" component={HistoryPage} />\n    <Route exact path="/practice/success" component={SuccessPage} />\n    <Route path="/products/:productId/reviews/:reviewId" component={ReviewPage} />\n    <Route path="/practice/layout" component={LayoutPage} />\n    <Route component={NotFound} />\n  </Switch>\n</HashRouter>\n\n// Filters and modes live in the address:\n// /projects?tech=React filters by tag,\n// /practice/history?mode=replace picks the history mode.`}</pre>
       </details>
     </div>
   );
@@ -769,6 +865,7 @@ function App() {
             <Route exact path="/contact" component={ContactPage} />
             <Route exact path="/practice" component={PracticePage} />
             <Route exact path="/practice/history" component={HistoryPage} />
+            <Route exact path="/practice/success" component={SuccessPage} />
             <Route path="/products/:productId/reviews/:reviewId" component={ReviewPage} />
             <Route path="/practice/layout" component={LayoutPage} />
             <Route component={NotFound} />
