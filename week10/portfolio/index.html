@@ -3,686 +3,296 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Week 13 Friday — React Router Portfolio | Suman Sapkota</title>
+<title>Suman Sapkota | Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Figtree:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --paper:#EAEEF6; --ink:#0D1633; --ink2:#4A5578; --line:#C9D1E4;
-    --cobalt:#2F4BFF; --sun:#FFC933; --green:#22C55E; --purple:#8B5CF6;
-    --pink:#EC4899; --sky:#0EA5E9;
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{
-    font-family:"Figtree",system-ui,sans-serif; color:var(--ink);
-    background-color:var(--paper);
-    background-image:radial-gradient(circle, #C9D1E4 1px, transparent 1px);
-    background-size:22px 22px;
-    line-height:1.55;
-  }
-  a{color:var(--cobalt); text-decoration:none;}
-  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
-  /* Top bar — the main navigation is a NavLink row (exercise 01) */
-  .topbar{
-    display:flex; align-items:center; justify-content:space-between; gap:16px;
-    padding:18px 0; flex-wrap:wrap;
-  }
-  .topbar .brand{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:17px; letter-spacing:.01em;}
-  .topbar .brand span{color:var(--cobalt);}
-  .topbar nav{display:flex; gap:6px; flex-wrap:wrap;}
-  .topbar nav a{
-    font-size:13.5px; font-weight:600; color:var(--ink2);
-    padding:7px 12px; border-radius:999px; border:1px solid transparent;
-  }
-  .topbar nav a:hover{color:var(--ink); border-color:var(--line); background:#fff;}
-  .topbar nav a.now{color:var(--ink); border-color:var(--line); background:#fff; box-shadow:inset 0 -3px 0 var(--sun);}
-  /* Hero */
-  .hero{
-    display:grid; grid-template-columns:1.6fr 1fr; gap:28px; align-items:stretch;
-    margin-top:26px;
-  }
-  .hero-main{
-    background:#fff; border:1px solid var(--line); border-radius:16px;
-    padding:38px 40px 34px;
-  }
-  .kicker{
-    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
-    letter-spacing:.14em; text-transform:uppercase; color:var(--cobalt);
-    margin-bottom:16px;
-  }
-  h1{
-    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
-    font-size:clamp(44px, 6.4vw, 76px); line-height:.98; letter-spacing:-.02em;
-  }
-  h1 .outline{color:transparent; -webkit-text-stroke:2px var(--cobalt);}
-  .sub{margin-top:18px; font-size:17px; color:var(--ink2); max-width:52ch;}
-  .byline{margin-top:14px; font-size:13.5px; font-weight:600; color:var(--ink2);}
-  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:20px;}
-  .chip{
-    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
-    padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
-  }
-  .chip b{color:var(--cobalt);}
-  .hero-links{display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;}
-  .hero-links a{
-    display:inline-block; font-weight:700; font-size:14.5px; border-radius:10px; padding:10px 16px;
-  }
-  .hero-links a.solid{background:var(--cobalt); color:#fff;}
-  .hero-links a.plain{background:#fff; color:var(--ink); border:1px solid var(--line);}
-  /* Side box */
-  .sidebox{
-    background:var(--ink); color:#fff; border-radius:16px;
-    padding:36px 30px; display:flex; flex-direction:column; justify-content:center; gap:22px;
-  }
-  .sidebox .side-kicker{
-    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
-    letter-spacing:.14em; text-transform:uppercase; color:var(--sun);
-  }
-  .sidebox .side-big{
-    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
-    font-size:30px; line-height:1.32; letter-spacing:-.01em;
-  }
-  .sidebox .side-big mark{background:var(--sun); color:var(--ink); padding:2px 8px; border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
-  .sidebox p{color:#C7D2FE; font-size:15px;}
-  .mono{
-    width:96px; height:96px; border-radius:50%; background:var(--sun); color:var(--ink);
-    display:flex; align-items:center; justify-content:center;
-    font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:34px;
-    border:3px solid #fff;
-  }
-  .mono-cap{color:#C7D2FE; font-size:13.5px; font-weight:600;}
-  .stats{display:flex; gap:18px; flex-wrap:wrap;}
-  .stat b{font-family:"Bricolage Grotesque",sans-serif; font-size:24px; display:block; line-height:1.1;}
-  .stat span{color:#C7D2FE; font-size:13px;}
-  /* Label row */
-  .labelrow{
-    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
-    margin:34px 0 16px; padding-top:18px; border-top:1px solid var(--line);
-    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
-    letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);
-  }
-  /* Cards */
-  .grid{
-    display:grid; grid-template-columns:repeat(2, 1fr); gap:18px;
-  }
-  .card{
-    background:#fff; border:1px solid var(--line); border-radius:16px;
-    padding:24px 24px 20px; position:relative; overflow:hidden;
-  }
-  .card::before{
-    content:""; position:absolute; top:0; left:0; right:0; height:6px;
-    background:var(--stripe, var(--cobalt));
-  }
-  .card:nth-child(1){--stripe:var(--cobalt);}
-  .card:nth-child(2){--stripe:var(--sun);}
-  .card:nth-child(3){--stripe:var(--green);}
-  .card:nth-child(4){--stripe:var(--purple);}
-  .card:nth-child(5){--stripe:var(--pink);}
-  .card:nth-child(6){--stripe:var(--sky);}
-  .card .num{
-    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
-    letter-spacing:.12em; text-transform:uppercase; color:var(--ink2);
-    display:flex; justify-content:space-between; align-items:center;
-  }
-  .card .pill{
-    font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:600;
-    padding:4px 10px; border-radius:999px; background:var(--paper);
-    border:1px solid var(--line); color:var(--ink2);
-  }
-  .card h2{
-    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
-    font-size:24px; line-height:1.12; letter-spacing:-.01em; margin:14px 0 8px;
-  }
-  .card p{color:var(--ink2); font-size:15px;}
-  .card .tags{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
-  .card .tag{
-    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
-    padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
-  }
-  .card .open{
-    display:inline-block; margin-top:16px; font-weight:700; font-size:14.5px;
-    background:var(--cobalt); color:#fff; border-radius:10px; padding:10px 16px;
-  }
-  .card .links{margin-top:14px; display:flex; gap:18px; flex-wrap:wrap;}
-  .card .links a{font-weight:700; font-size:14.5px;}
-  /* Filter buttons */
-  .filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
-  .filters button{
-    font-family:inherit; font-weight:700; font-size:14px; cursor:pointer;
-    border-radius:999px; padding:8px 16px; border:1px solid var(--line);
-    background:#fff; color:var(--ink);
-  }
-  .filters button.active{background:var(--cobalt); color:#fff; border-color:var(--cobalt);}
-  /* Forms */
-  .field{margin-bottom:16px;}
-  .field label{display:block; font-weight:700; font-size:14.5px; margin-bottom:6px;}
-  .field input, .field textarea{
-    width:100%; font-family:inherit; font-size:15.5px; color:var(--ink);
-    background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 12px;
-  }
-  .field textarea{resize:vertical; min-height:110px;}
-  .field input:focus, .field textarea:focus{outline:2px solid var(--cobalt); outline-offset:1px;}
-  .btn{
-    display:inline-block; background:var(--cobalt); color:#fff; border:0; border-radius:10px;
-    padding:10px 16px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;
-  }
-  .btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--line);}
-  .btn:disabled{opacity:.45; cursor:default;}
-  .note{margin-top:18px; font-size:14.5px; color:var(--ink2);}
-  .note code{font-family:"JetBrains Mono",monospace; color:var(--ink); background:var(--paper); padding:1px 6px; border-radius:6px;}
-  /* Tabs (nested workspace) */
-  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 16px;}
-  .tabs a{
-    font-weight:700; font-size:14.5px; color:var(--ink2);
-    padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
-  }
-  .tabs a.now{color:#fff; background:var(--cobalt); border-color:var(--cobalt);}
-  .try-list{list-style:none; margin-top:12px;}
-  .try-list li{padding:8px 0; border-top:1px solid var(--line); font-size:15px; color:var(--ink2);}
-  .try-list li:first-child{border-top:none;}
-  .try-list a{font-weight:700;}
-  .file-list{list-style:none; margin-top:12px;}
-  .file-list li{
-    font-family:"JetBrains Mono",monospace; font-size:14px; font-weight:600;
-    padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:var(--paper);
-    margin-top:8px;
-  }
-  details{
-    margin-top:18px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 24px;
-  }
-  details summary{font-weight:700; cursor:pointer; font-size:16px;}
-  details pre{
-    margin-top:14px; background:#0A1129; color:#C7D2FE; border-radius:12px; padding:16px 18px;
-    overflow-x:auto; font-family:"JetBrains Mono",monospace; font-size:13.5px; line-height:1.6;
-  }
-  footer{
-    margin:40px 0 34px; padding-top:20px; border-top:1px solid var(--line);
-    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
-    font-size:14px; color:var(--ink2);
-  }
-  footer .f-links{display:flex; gap:18px; flex-wrap:wrap;}
-  footer a{font-weight:600;}
-  @media (max-width:820px){
-    .hero{grid-template-columns:1fr;}
-    .grid{grid-template-columns:1fr;}
-    .hero-main{padding:28px 24px;}
-  }
+:root{ --paper:#EAEEF6; --ink:#0D1633; --ink-2:#4A5578; --line:#C9D1E4; --cobalt:#2F4BFF; --sun:#FFC933; --white:#fff; --card:#fff; }
+[data-theme="dark"]{ --paper:#0A1129; --ink:#E8ECF8; --ink-2:#A9B4D4; --line:#2A3560; --cobalt:#7C93FF; --sun:#FFC933; --white:#111A3A; --card:#111A3A; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ font-family:"Figtree",system-ui,sans-serif; background:var(--paper); background-image:radial-gradient(var(--line) 1px, transparent 1px); background-size:22px 22px; color:var(--ink); padding:24px 16px 48px; }
+.skip-link{ position:fixed; top:-60px; left:16px; z-index:100; background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:600; }
+.skip-link:focus{ top:12px; outline:3px solid var(--sun); }
+.wrap{ max-width:900px; margin:0 auto; }
+.topbar{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; }
+.topbar .name{ font-family:"Bricolage Grotesque","Figtree",sans-serif; font-weight:700; font-size:1.15rem; }
+.theme-btn{ border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 16px; font:inherit; font-size:.9rem; cursor:pointer; }
+.theme-btn:hover{ border-color:var(--cobalt); }
+.hero{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px; display:flex; gap:24px; align-items:center; margin-bottom:18px; box-shadow:0 8px 24px rgba(13,22,51,.08); }
+.hero img{ width:140px; height:140px; border-radius:50%; object-fit:cover; border:3px solid var(--sun); flex-shrink:0; box-shadow:0 0 0 6px var(--card), 0 10px 22px rgba(13,22,51,.18); }
+.eyebrow{ font-family:"JetBrains Mono",monospace; font-size:.8rem; letter-spacing:.08em; color:var(--cobalt); margin-bottom:8px; }
+.hero h1{ font-family:"Bricolage Grotesque","Figtree",sans-serif; font-size:2.1rem; line-height:1.1; margin-bottom:10px; }
+.hero h1 mark{ background:var(--sun); color:var(--ink); padding:0 8px; border-radius:8px; }
+.hero p{ color:var(--ink-2); line-height:1.65; }
+.hero p + p{ margin-top:8px; }
+section{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 28px; margin-bottom:18px; box-shadow:0 4px 16px rgba(13,22,51,.06); }
+h2{ font-family:"Bricolage Grotesque","Figtree",sans-serif; font-size:1.4rem; margin-bottom:14px; }
+h2::after{ content:""; display:block; width:48px; height:3px; background:var(--sun); border-radius:2px; margin-top:8px; }
+.skills{ display:flex; flex-wrap:wrap; gap:8px; list-style:none; }
+.skills li{ border:1px solid var(--line); background:var(--paper); border-radius:999px; padding:7px 14px; font-size:.9rem; transition:background .2s ease, color .2s ease; }
+.skills li:hover{ background:var(--cobalt); color:#fff; border-color:var(--cobalt); }
+.filters{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.filters button{ border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:999px; padding:7px 16px; font:inherit; font-size:.9rem; cursor:pointer; transition:background .2s ease, color .2s ease; }
+.filters button:hover{ border-color:var(--cobalt); }
+.filters button.active{ background:var(--cobalt); color:#fff; border-color:var(--cobalt); }
+.projects{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+/* Motion lives ONLY on the project cards. */
+.project{ border:1px solid var(--line); border-radius:14px; padding:18px; background:var(--paper); opacity:0; transform:translateY(20px); transition:opacity .55s ease, transform .55s ease, box-shadow .2s ease; will-change:transform; }
+.project.in{ opacity:1; transform:none; }
+.project:hover{ transform:translateY(-4px); box-shadow:0 12px 24px rgba(13,22,51,.14); }
+.project[hidden]{ display:none; }
+.project.pop{ animation:pop .45s ease both; }
+@keyframes pop{ from{ opacity:0; transform:scale(.94) translateY(10px); } to{ opacity:1; transform:scale(1) translateY(0); } }
+.project .tag{ font-family:"JetBrains Mono",monospace; font-size:.75rem; letter-spacing:.06em; color:var(--cobalt); margin-bottom:8px; }
+.project .new{ display:inline-block; font-family:"JetBrains Mono",monospace; font-size:.7rem; font-weight:600; letter-spacing:.06em; background:var(--sun); color:var(--ink); border-radius:999px; padding:3px 9px; margin-left:8px; vertical-align:middle; }
+.project h3{ font-size:1.1rem; margin-bottom:8px; }
+.project p{ font-size:.92rem; color:var(--ink-2); line-height:1.6; margin-bottom:12px; }
+.project a{ color:var(--cobalt); font-weight:600; text-decoration:none; }
+.project a:hover{ text-decoration:underline; }
+.jump-note{ font-size:.92rem; color:var(--ink-2); line-height:1.6; margin-bottom:14px; }
+.jump-select{ width:100%; font:inherit; font-size:1rem; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; }
+.jump-select:focus{ outline:3px solid var(--sun); }
+.jump-link{ display:inline-block; margin-top:14px; color:var(--cobalt); font-weight:600; text-decoration:none; }
+.jump-link:hover{ text-decoration:underline; }
+footer{ text-align:center; color:var(--ink-2); font-size:.9rem; line-height:1.8; }
+footer a{ color:var(--cobalt); font-weight:600; text-decoration:none; }
+.back{ display:inline-block; margin-top:16px; color:var(--cobalt); font-weight:600; text-decoration:none; }
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+  .project{ opacity:1; transform:none; }
+}
+@media (max-width:640px){
+  .hero{ flex-direction:column; text-align:center; padding:22px 18px; }
+  .hero h1{ font-size:1.7rem; }
+  section{ padding:20px; }
+}
 </style>
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-router-dom@5.3.4/umd/react-router-dom.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
-<div id="root"></div>
-<noscript>Turn on JavaScript to use this page.</noscript>
-<script type="text/babel">
-// React Router v5, loaded from the CDN above. HashRouter keeps the routes
-// working on plain static hosting: the address after # changes, the page
-// never reloads, and a refresh always lands back on this file.
-const { useState, useEffect } = React;
-const { HashRouter, Route, Switch, Link, NavLink, Redirect, useParams, useLocation, useHistory, useRouteMatch } = window.ReactRouterDOM;
+<a class="skip-link" href="#main">Skip to main content</a>
+<main id="main" tabindex="-1">
+<div class="wrap">
+<div class="topbar">
+<span class="name">Suman Sapkota</span>
+<button class="theme-btn" id="themeBtn" type="button">🌙 Dark mode</button>
+</div>
 
-// The five projects on this portfolio. Live links point at Suman's own pages.
-const PROJECTS = [
-  { slug: "react-forms-lab", name: "React Forms Lab.", cat: "FORM LAB", filter: "formlab",
-    desc: "Six controlled-input forms — counter, contact, checklist, feedback, registration, and a profile editor.",
-    tags: ["React", "CSS"], live: "../Week13%20monday/index.html",
-    source: "https://github.com/sumansapkota9/Suman-Sapkota/tree/main/Week13%20monday",
-    role: "Built six forms and the hub that links them, all with one state per field.",
-    learned: "When each field owns its value, the screen and the state never drift apart." },
-  { slug: "bihe-com", name: "BiHE.COM.", cat: "FINAL PROJECT", filter: "web",
-    desc: "A Nepali matrimony website — find your forever, compatibility calculator, profiles, quiz and pricing. Built with my team.",
-    tags: ["HTML", "CSS", "JavaScript"], live: "../final-project/index.html",
-    source: "https://github.com/sumansapkota9/Suman-Sapkota/tree/main/final-project",
-    role: "Built the match pages and the quiz in the team project.",
-    learned: "One shared data file keeps the profiles, the stories, and the quiz answers in the same place." },
-  { slug: "book-search", name: "Book Search.", cat: "WEEK 10 · API", filter: "api",
-    desc: "Search books by title or author with the Open Library API. Covers, loading feedback and error handling included.",
-    tags: ["JavaScript", "API"], live: "../week10/book-search/index.html",
-    source: "https://github.com/sumansapkota9/Suman-Sapkota/tree/main/week10/book-search",
-    role: "Built the search page on the Open Library API.",
-    learned: "The page asks an API for books and shows a loading state while the answer travels back." },
-  { slug: "countries-explorer", name: "Countries Explorer.", cat: "WEEK 6 · API", filter: "api",
-    desc: "Search countries, filter by region and open a card for full details. Uses the World Bank API — no API key needed.",
-    tags: ["JavaScript", "API"], live: "../week 6/task6.html",
-    source: "https://github.com/sumansapkota9/Suman-Sapkota/tree/main/week%206",
-    role: "Built the search and the detail cards on the World Bank API.",
-    learned: "When one API shut down, the page moved to another source and kept working." },
-  { slug: "lab-archive", name: "Lab Archive.", cat: "WEEKS 1–10", filter: "web",
-    desc: "The full Web Programming lab archive — every week's exercises in one place, with a live preview for each file.",
-    tags: ["HTML", "CSS"], live: "../index.html",
-    source: "https://github.com/sumansapkota9/Suman-Sapkota",
-    role: "Built the one page that links every week of the course.",
-    learned: "A single list, grouped by week, makes thirteen weeks easy to walk through." }
-];
+<header class="hero">
+<img src="portrait.png" alt="Portrait photo of Suman Sapkota">
+<div>
+<p class="eyebrow">NEPAL &rarr; SOUTH KOREA &middot; GACHON UNIVERSITY</p>
+<h1>Hi, I'm <mark>Suman</mark>.</h1>
+<p>I'm a Computer Engineering student at Gachon University, in my 2nd
+semester. I build small websites with HTML, CSS, JavaScript and React, and I am
+learning how real deployment works — Git, GitHub and GitHub Pages.</p>
+<p>Outside class I run Facebook Pages with short AI videos, so I care a lot
+about what makes people stop, watch and come back.</p>
+</div>
+</header>
 
-function findProject(slug) {
-  return PROJECTS.find(function (p) { return p.slug === slug; });
+<section aria-labelledby="skills-h">
+<h2 id="skills-h">Skills</h2>
+<ul class="skills">
+<li>HTML</li><li>CSS</li><li>JavaScript</li><li>React</li><li>Git &amp; GitHub</li>
+<li>GitHub Pages</li><li>Responsive design</li><li>Fetch API</li><li>Accessibility</li>
+</ul>
+</section>
+
+<section aria-labelledby="projects-h" id="work">
+<h2 id="projects-h">Projects</h2>
+<section aria-labelledby="jump-h">
+<h2 id="jump-h">Jump to a React exercise</h2>
+<p class="jump-note">Choose one of the six Week 13 React Forms exercises and open it.</p>
+<select class="jump-select" id="jumpSelect" aria-label="Jump to a React exercise">
+<option value="../../Week13%20monday/counter.html">Live Character Counter</option>
+<option value="../../Week13%20monday/contact.html">Contact Form</option>
+<option value="../../Week13%20monday/skills.html">Skills Checklist</option>
+<option value="../../Week13%20monday/feedback.html">Course Feedback</option>
+<option value="../../Week13%20monday/registration.html">Multi-Step Registration</option>
+<option value="../../Week13%20monday/profile.html">Student Profile Editor</option>
+</select>
+<a class="jump-link" id="jumpLink" href="../../Week13%20monday/counter.html">Open exercise &rarr;</a>
+</section>
+<div class="filters" role="group" aria-label="Filter projects">
+<button type="button" class="active" data-filter="all">All</button>
+<button type="button" data-filter="html-css">HTML &amp; CSS</button>
+<button type="button" data-filter="javascript">JavaScript</button>
+<button type="button" data-filter="api">API</button>
+<button type="button" data-filter="react">React</button>
+</div>
+<div class="projects" id="projects">
+<article class="project" data-category="react">
+<p class="tag">WEEK 11 &middot; REACT</p>
+<h3>Friday React Labs</h3>
+<p>Seven Friday exercises in React — ProductCard, Course Catalog, practice
+labs, Student Directory, gallery and a component lab. Built with props,
+useState and reusable components.</p>
+<a href="../../Week11%20friday/tasks.html">Open Friday labs &rarr;</a>
+</article>
+<article class="project" data-category="react">
+<p class="tag">WEEK 12 &middot; REACT</p>
+<h3>React Effects</h3>
+<p>Work that happens after the render — four samples and three exercises
+with useEffect: run once, run on change, clock cleanup, saved theme, tab
+title, GitHub profile search and a weather dashboard.</p>
+<a href="../../Week12%20friday/index.html">Open React Effects &rarr;</a>
+</article>
+<article class="project" data-category="react">
+<p class="tag">WEEK 12 &middot; REACT</p>
+<h3>React State</h3>
+<p>How React remembers change — a Desk Setup Builder with a &#8361;4,000,000
+budget, plus a counter, scoreboard, word count, quick tips and a study
+queue. Built with useState and derived values.</p>
+<a href="../../Week12%20monday/index.html">Open React State &rarr;</a>
+</article>
+<article class="project" data-category="react">
+<p class="tag">WEEK 13 &middot; REACT</p>
+<h3>Monday — React Forms</h3>
+<p>Forms that stay in sync — controlled inputs, validation and multi-step
+forms: character counter, contact form, skills checklist, course feedback,
+registration and a profile editor.</p>
+<a href="../../Week13%20monday/index.html">Open Monday labs &rarr;</a>
+</article>
+<article class="project" data-category="react">
+<p class="tag">WEEK 13 &middot; REACT<span class="new">NEW</span></p>
+<h3>Friday — React Router</h3>
+<p>A portfolio with real routes — Home, About, Projects, Contact and Practice: NavLink highlights, project pages from the URL, a nested workspace and a 404 page.</p>
+<a href="../../Week13%20friday/index.html">Open Friday portfolio &rarr;</a>
+</article>
+<article class="project" data-category="javascript">
+<p class="tag">FINAL PROJECT &middot; TEAM</p>
+<h3>BiHE.COM</h3>
+<p>A Nepali matrimony website — find your forever, compatibility
+calculator, profiles, quiz and pricing. Built with my team.</p>
+<a href="../../final-project/index.html">Open BiHE.COM &rarr;</a>
+</article>
+<article class="project" data-category="api">
+<p class="tag">WEEK 6 &middot; FETCH API</p>
+<h3>Countries Explorer</h3>
+<p>Search countries, filter by region and open a card for full details.
+Uses the World Bank API — no API key needed.</p>
+<a href="../../week 6/task6.html">Open explorer &rarr;</a>
+</article>
+<article class="project" data-category="api">
+<p class="tag">WEEK 10 &middot; FETCH API</p>
+<h3>Book Search</h3>
+<p>Search books by title or author with the Open Library API. Covers,
+loading feedback and error handling included.</p>
+<a href="../book-search/index.html">Open Book Search &rarr;</a>
+</article>
+<article class="project" data-category="html-css">
+<p class="tag">WEEKS 1&ndash;10 &middot; HTML &amp; CSS</p>
+<h3>Lab Archive</h3>
+<p>My full Web Programming lab archive — every week's exercises in one
+place, with a live preview for each file.</p>
+<a href="../../index.html">Open the archive &rarr;</a>
+</article>
+</div>
+</section>
+
+<footer>
+<p>Suman Sapkota &middot; Computer Engineering, Gachon University &middot; Student ID 202637609</p>
+<p><a href="https://github.com/sumansapkota9" target="_blank" rel="noopener">GitHub: sumansapkota9</a></p>
+<a class="back" href="../index.html">&larr; Back to Week 10</a>
+</footer>
+</div>
+</main>
+<script>
+// Dark mode: remember the choice in this browser.
+var themeBtn = document.getElementById('themeBtn');
+var saved = null;
+try { saved = localStorage.getItem('portfolio-theme'); } catch (e) {}
+if (saved === 'dark') {
+  document.documentElement.setAttribute('data-theme', 'dark');
+  themeBtn.textContent = '☀️ Light mode';
 }
-
-// Scroll back to the top whenever the route changes (exercise 04).
-function ScrollToTop() {
-  const location = useLocation();
-  useEffect(function () { window.scrollTo(0, 0); }, [location.pathname]);
-  return null;
-}
-
-function HomePage() {
-  return (
-    <div>
-      <header className="hero">
-        <div className="hero-main">
-          <p className="kicker">Week 13 · Friday · React Router</p>
-          <h1>Learn. Build.<br /><span className="outline">Share.</span></h1>
-          <p className="sub">Suman Sapkota studies Computer Engineering at Gachon University in South Korea and builds small websites with HTML, CSS, JavaScript and React, one lab at a time.</p>
-          <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
-          <div className="chips">
-            <span className="chip"><b>5</b> projects</span>
-            <span className="chip"><b>5</b> routes</span>
-            <span className="chip">React Router</span>
-          </div>
-          <div className="hero-links">
-            <Link className="solid" to="/projects">Explore my work &rarr;</Link>
-            <Link className="plain" to="/about">About me</Link>
-          </div>
-        </div>
-        <aside className="sidebox">
-          <div className="mono">SS</div>
-          <p className="mono-cap">Suman Sapkota · Based in South Korea</p>
-          <p className="side-kicker">One portfolio. Five routes.</p>
-          <p className="side-big">Every page has<br /><mark>its own address.</mark></p>
-          <div className="stats">
-            <div className="stat"><b>5</b><span>Featured projects</span></div>
-            <div className="stat"><b>6</b><span>Technologies used</span></div>
-            <div className="stat"><b>Year 1</b><span>Computer Engineering</span></div>
-          </div>
-        </aside>
-      </header>
-      <div className="labelrow"><span>01 / Start here</span><span>Gachon University · Year 1</span></div>
-      <main className="grid">
-        <article className="card">
-          <div className="num"><span>Projects</span><span className="pill">5 cards</span></div>
-          <h2>Five projects.</h2>
-          <p>Coursework and team work, side by side. Every card opens the live page and the code behind it.</p>
-          <Link className="open" to="/projects">Browse projects &rarr;</Link>
-        </article>
-        <article className="card">
-          <div className="num"><span>Practice</span><span className="pill">4 exercises</span></div>
-          <h2>Try the routes.</h2>
-          <p>Four small exercises for the router. Follow the links and watch the address bar change.</p>
-          <Link className="open" to="/practice">Open practice &rarr;</Link>
-        </article>
-      </main>
-    </div>
-  );
-}
-
-function AboutPage() {
-  return (
-    <div>
-      <div className="labelrow"><span>About Suman</span><span>Week 13 · Friday</span></div>
-      <div className="hero-main" style={{marginTop: "0"}}>
-        <p className="kicker">About Suman</p>
-        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Small sites,<br /><span className="outline">built properly.</span></h1>
-        <p className="sub">Suman is from Nepal and studies Computer Engineering at Gachon University in South Korea. Small websites from class go into one lab archive, so every week stays open and checkable.</p>
-        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering · Gachon University</p>
-      </div>
-      <div className="labelrow"><span>Education and work</span><span>The tools</span></div>
-      <main className="grid">
-        <article className="card">
-          <div className="num"><span>Education</span><span className="pill">Gachon</span></div>
-          <h2>Study and practice.</h2>
-          <p>Gachon University · Computer Engineering, 2nd semester.</p>
-          <p style={{marginTop: "10px"}}>Lab archive · Weeks 1–13, every exercise linked from one page.</p>
-          <p style={{marginTop: "10px"}}>Facebook Pages · short AI videos, posted on a fixed timetable.</p>
-        </article>
-        <article className="card">
-          <div className="num"><span>Tools</span><span className="pill">7 tools</span></div>
-          <h2>What the pages use.</h2>
-          <div className="tags">
-            <span className="tag">HTML &amp; CSS</span>
-            <span className="tag">JavaScript</span>
-            <span className="tag">React</span>
-            <span className="tag">Git &amp; GitHub</span>
-            <span className="tag">GitHub Pages</span>
-            <span className="tag">Fetch API</span>
-            <span className="tag">Responsive design</span>
-          </div>
-          <p style={{marginTop: "14px"}}>Seven tools, no more. Every page on this portfolio runs on this list.</p>
-        </article>
-      </main>
-    </div>
-  );
-}
-
-function ProjectCard(props) {
-  const p = props.project;
-  return (
-    <article className="card">
-      <div className="num"><span>{p.cat}</span><span className="pill">{p.filter === "formlab" ? "Form Lab" : p.filter === "api" ? "API" : "Web"}</span></div>
-      <h2><Link to={"/projects/" + p.slug}>{p.name}</Link></h2>
-      <p>{p.desc}</p>
-      <div className="tags">
-        {p.tags.map(function (t) { return <span className="tag" key={t}>{t}</span>; })}
-      </div>
-      <div className="links">
-        <a href={p.live}>Open live project ↗</a>
-        <a href={p.source} target="_blank" rel="noopener">View source ↗</a>
-      </div>
-    </article>
-  );
-}
-
-function ProjectsPage() {
-  const [filter, setFilter] = useState("all");
-  const shown = PROJECTS.filter(function (p) { return filter === "all" || p.filter === filter; });
-  return (
-    <div>
-      <div className="labelrow"><span>Selected work</span><span>{shown.length} of 5 shown</span></div>
-      <div className="hero-main" style={{marginTop: "0"}}>
-        <p className="kicker">Selected work</p>
-        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Five<br /><span className="outline">projects.</span></h1>
-        <p className="sub">Coursework and team work, side by side. Every card opens the live page and the code behind it.</p>
-      </div>
-      <div className="filters" style={{marginTop: "22px"}}>
-        <button type="button" className={filter === "all" ? "active" : ""} onClick={function () { setFilter("all"); }}>All</button>
-        <button type="button" className={filter === "web" ? "active" : ""} onClick={function () { setFilter("web"); }}>Web</button>
-        <button type="button" className={filter === "formlab" ? "active" : ""} onClick={function () { setFilter("formlab"); }}>Form Lab</button>
-        <button type="button" className={filter === "api" ? "active" : ""} onClick={function () { setFilter("api"); }}>API</button>
-      </div>
-      <main className="grid">
-        {shown.map(function (p) { return <ProjectCard key={p.slug} project={p} />; })}
-      </main>
-    </div>
-  );
-}
-
-function NotFound() {
-  return (
-    <div>
-      <div className="labelrow"><span>404</span><span>Week 13 · Friday</span></div>
-      <div className="hero-main" style={{marginTop: "0"}}>
-        <p className="kicker">404 · No such route</p>
-        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>This route<br /><span className="outline">does not exist.</span></h1>
-        <p className="sub">The address bar points to a page this portfolio does not have. Pick a page that exists below.</p>
-        <div className="hero-links">
-          <Link className="solid" to="/">Back home</Link>
-          <Link className="plain" to="/projects">Browse projects</Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ProjectDetail(props) {
-  const { slug } = useParams();
-  const location = useLocation();
-  const project = findProject(slug);
-  useEffect(function () {
-    if (project) { props.setSelected(slug); }
-  }, [slug]);
-  if (!project) { return <NotFound />; }
-  const from = new URLSearchParams(location.search).get("from");
-  return (
-    <div>
-      <div className="labelrow"><span>{project.cat}</span><span>Project detail · /projects/{slug}</span></div>
-      <div className="hero-main" style={{marginTop: "0"}}>
-        <p className="kicker">{project.cat}</p>
-        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>{project.name}</h1>
-        <p className="sub">{project.desc}</p>
-        {from ? <p className="note">Came from: <code>{from}</code> — the <code>?from=</code> value in the address bar.</p> : null}
-        <div className="tags" style={{display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "14px"}}>
-          {project.tags.map(function (t) { return <span className="tag" key={t} style={{fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", fontWeight: "600", padding: "4px 10px", borderRadius: "999px", border: "1px solid var(--line)", background: "var(--paper)"}}>{t}</span>; })}
-        </div>
-        <div className="hero-links">
-          <a className="solid" href={project.live}>Open live project ↗</a>
-          <a className="plain" href={project.source} target="_blank" rel="noopener">View source ↗</a>
-          <Link className="plain" to={"/projects/" + slug + "/workspace"}>Open the workspace &rarr;</Link>
-        </div>
-      </div>
-      <main className="grid" style={{marginTop: "18px"}}>
-        <article className="card">
-          <div className="num"><span>My role</span><span className="pill">Built it</span></div>
-          <h2>My role.</h2>
-          <p>{project.role}</p>
-        </article>
-        <article className="card">
-          <div className="num"><span>Lesson learned</span><span className="pill">One line</span></div>
-          <h2>What stayed with me.</h2>
-          <p>{project.learned}</p>
-        </article>
-      </main>
-      <p className="note" style={{marginTop: "18px"}}><Link to="/projects">&larr; Back to projects</Link></p>
-    </div>
-  );
-}
-
-// Nested workspace route (exercise 03). It only renders when a project is
-// selected; otherwise the guard below sends the visitor back to /projects.
-function Workspace(props) {
-  const match = useRouteMatch();
-  if (!props.selected) { return <Redirect to="/projects" />; }
-  const project = findProject(props.selected);
-  if (!project) { return <Redirect to="/projects" />; }
-  return (
-    <div>
-      <div className="labelrow"><span>Workspace · nested route</span><span>{project.name}</span></div>
-      <div className="card">
-        <div className="num"><span>Workspace</span><span className="pill">Nested</span></div>
-        <h2>Workspace — {project.name}</h2>
-        <p>This page is available only when a project is selected. Pick a project first, then use the nested workspace links. This route is a child of the selected project — the workspace links stay inside the project.</p>
-        <div className="tabs">
-          <NavLink exact to={match.url} activeClassName="now">Overview</NavLink>
-          <NavLink to={match.url + "/files"} activeClassName="now">Files (3)</NavLink>
-          <NavLink to={match.url + "/review"} activeClassName="now">Review (2)</NavLink>
-        </div>
-        <Switch>
-          <Route exact path={match.path}>
-            <p style={{color: "var(--ink2)", fontSize: "15px"}}>Overview — {project.name}. {project.desc} The live page and the source code sit on the project page, one step up.</p>
-            <p style={{marginTop: "12px"}}><Link to={"/projects/" + project.slug}>&larr; Back to the project page</Link></p>
-          </Route>
-          <Route path={match.path + "/files"}>
-            <ul className="file-list">
-              <li>index.html</li>
-              <li>style.css</li>
-              <li>app.js</li>
-            </ul>
-            <p className="note">Demo list — the real files live in the repo linked on the project page.</p>
-          </Route>
-          <Route path={match.path + "/review"}>
-            <ul className="try-list">
-              <li>All links on this page open the right place.</li>
-              <li>The page still works after a refresh.</li>
-            </ul>
-            <p className="note">Two checks for any route: the links land right, and a refresh keeps the page.</p>
-          </Route>
-        </Switch>
-      </div>
-      <p className="note" style={{marginTop: "18px"}}><Link to="/practice">&larr; Back to Practice</Link></p>
-    </div>
-  );
-}
-
-function ContactPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [logged, setLogged] = useState(false);
-  const valid = name.trim() !== "" && email.indexOf("@") > 0 && message.trim() !== "";
-  function submitForm(e) {
-    e.preventDefault();
-    if (!valid) { return; }
-    console.log({ name: name, email: email, message: message });
-    setLogged(true);
+themeBtn.addEventListener('click', function () {
+  var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    themeBtn.textContent = '🌙 Dark mode';
+    try { localStorage.setItem('portfolio-theme', 'light'); } catch (e) {}
+  } else {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeBtn.textContent = '☀️ Light mode';
+    try { localStorage.setItem('portfolio-theme', 'dark'); } catch (e) {}
   }
-  return (
-    <div>
-      <div className="labelrow"><span>Contact</span><span>Week 13 · Friday</span></div>
-      <div className="hero-main" style={{marginTop: "0"}}>
-        <p className="kicker">Contact</p>
-        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Say<br /><span className="outline">hello.</span></h1>
-        <p className="sub">To get in touch about a website or a class project, use the email <a href="mailto:sharmasumaira100@gmail.com">sharmasumaira100@gmail.com</a> or GitHub <a href="https://github.com/sumansapkota9" target="_blank" rel="noopener">github.com/sumansapkota9</a>.</p>
-        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
-      </div>
-      <div className="labelrow"><span>Practice contact form</span><span>Logs to the console</span></div>
-      <div className="card">
-        <h2>Practice contact form</h2>
-        <p>Use sample details. The form logs to the browser console for class.</p>
-        <form onSubmit={submitForm} style={{marginTop: "18px"}}>
-          <div className="field">
-            <label htmlFor="practice-name">Name (required)</label>
-            <input id="practice-name" type="text" value={name} onChange={function (e) { setName(e.target.value); setLogged(false); }} />
-          </div>
-          <div className="field">
-            <label htmlFor="practice-email">Email (required)</label>
-            <input id="practice-email" type="email" value={email} onChange={function (e) { setEmail(e.target.value); setLogged(false); }} />
-          </div>
-          <div className="field">
-            <label htmlFor="practice-message">Message (required)</label>
-            <textarea id="practice-message" value={message} onChange={function (e) { setMessage(e.target.value); setLogged(false); }} />
-          </div>
-          <button className="btn" type="submit" disabled={!valid}>Log practice message</button>
-        </form>
-        {logged ? <p className="note">Logged to the console. No data was sent anywhere.</p> : null}
-        <p className="note">All fields are required and validated on submit.</p>
-      </div>
-    </div>
-  );
+});
+
+// Motion lives ONLY on the project cards.
+var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cards = document.querySelectorAll('.project');
+
+// Cards rise in one by one as you scroll to them.
+if (reduceMotion) {
+  cards.forEach(function (card) { card.classList.add('in'); });
+} else if ('IntersectionObserver' in window) {
+  var cardObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        cardObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(function (card, i) {
+    card.style.transitionDelay = (i * 90) + 'ms';
+    cardObs.observe(card);
+  });
+} else {
+  cards.forEach(function (card) { card.classList.add('in'); });
 }
 
-function PracticePage(props) {
-  const history = useHistory();
-  return (
-    <div>
-      <div className="labelrow"><span>Friday · Week 13 / React Router</span><span>4 exercises</span></div>
-      <div className="hero-main" style={{marginTop: "0"}}>
-        <p className="kicker">Friday · Week 13 · React Router</p>
-        <h1 style={{fontSize: "clamp(36px, 5vw, 56px)"}}>Try the<br /><span className="outline">routes.</span></h1>
-        <p className="sub">Four small exercises for the router. Follow the links and watch the address bar change.</p>
-        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
-        <div className="chips">
-          <span className="chip"><b>4</b> exercises</span>
-          <span className="chip">NavLink</span>
-          <span className="chip">params</span>
-          <span className="chip">nested routes</span>
-          <span className="chip">404</span>
-        </div>
-      </div>
+// Project filtering with a pop-in animation.
+var filterBtns = document.querySelectorAll('.filters button');
+filterBtns.forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    filterBtns.forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    var f = btn.getAttribute('data-filter');
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = (f === 'all' || card.getAttribute('data-category') === f);
+      card.hidden = !match;
+      card.classList.remove('pop');
+      if (match) {
+        card.style.animationDelay = (shown * 70) + 'ms';
+        shown++;
+        if (!reduceMotion) {
+          void card.offsetWidth;
+          card.classList.add('pop');
+        }
+      }
+    });
+  });
+});
 
-      <div className="labelrow"><span>01 / Navigation</span><span>NavLink</span></div>
-      <div className="card">
-        <div className="num"><span>Exercise 01</span><span className="pill">NavLink</span></div>
-        <h2>Use NavLink for the main navigation</h2>
-        <p>The top navigation uses NavLink, so the page you are on stays highlighted. Click a link, then refresh the page — the highlight stays on the right link.</p>
-        <ul className="try-list">
-          <li><Link to="/projects">Try project 2</Link> — open the Projects page, then a project card.</li>
-          <li><Link to="/contact">Go to Contact</Link> — the Contact link turns active.</li>
-          <li><Link to="/practice">Go to Practice</Link> — back here, Practice stays active.</li>
-          <li><Link to="/no-such-page">Try an unknown route</Link> — the 404 page appears.</li>
-        </ul>
-      </div>
-
-      <div className="labelrow"><span>02 / Params</span><span>useParams + search</span></div>
-      <div className="card">
-        <div className="num"><span>Exercise 02</span><span className="pill">Params</span></div>
-        <h2>Read URL params and search params</h2>
-        <p>Each project page reads its slug from the URL. The <code>?from=</code> value says where the link came from.</p>
-        <ul className="try-list">
-          <li><Link to="/projects/react-forms-lab?from=practice">Project 1</Link> — the detail page shows “Came from: practice”.</li>
-          <li><Link to="/projects/bihe-com?from=practice">Project 2</Link></li>
-          <li><Link to="/projects/book-search?from=practice">Project 3</Link></li>
-          <li><a href="#" onClick={function (e) { e.preventDefault(); history.goBack(); }}>Back to Practice</a> — goes one step back in the browser history.</li>
-          <li><Link to="/projects/not-a-real-project?from=practice">Try a broken project link</Link> — an unknown slug shows the 404 page, not a blank page.</li>
-        </ul>
-      </div>
-
-      <div className="labelrow"><span>03 / Nested routes</span><span>Guarded</span></div>
-      <div className="card">
-        <div className="num"><span>Exercise 03</span><span className="pill">Nested</span></div>
-        <h2>Nest the workspace route</h2>
-        <p>The workspace is a nested route inside a project. It only exists when a project is selected. Pick a project first, then open its workspace.</p>
-        <p className="note">Selected project right now: <code>{props.selected ? props.selected : "none"}</code></p>
-        <div style={{marginTop: "12px"}}>
-          <button className="btn ghost" type="button" onClick={function () { props.setSelected(null); }}>Clear the selected project</button>
-        </div>
-        <ul className="try-list">
-          <li><Link to="/projects/react-forms-lab/workspace">Try the workspace before choosing a project</Link> — the guard sends you back to Projects when nothing is selected.</li>
-          <li><Link to="/projects/react-forms-lab">Go to project 1</Link> — visiting a project selects it.</li>
-          <li><Link to="/projects/bihe-com">Go to project 2</Link></li>
-          <li><Link to="/projects/book-search">Go to project 3</Link></li>
-          <li><Link to={props.selected ? "/projects/" + props.selected + "/workspace" : "/projects/react-forms-lab/workspace"}>Open the workspace</Link> — opens the workspace of the selected project.</li>
-        </ul>
-      </div>
-
-      <div className="labelrow"><span>04 / Scroll + 404</span><span>Every route</span></div>
-      <div className="card">
-        <div className="num"><span>Exercise 04</span><span className="pill">Scroll · 404</span></div>
-        <h2>Restore scroll and handle 404s</h2>
-        <p>Long pages return to the top when the route changes. Unknown addresses show a helpful 404 page.</p>
-        <ul className="try-list">
-          <li><Link to="/projects/react-forms-lab">Project 1</Link></li>
-          <li><Link to="/projects/bihe-com">Project 2</Link></li>
-          <li><Link to="/projects/book-search">Project 3</Link></li>
-          <li><Link to="/projects/not-a-real-project">Project 404</Link></li>
-          <li><Link to="/contact">Go to the contact form</Link></li>
-          <li><Link to={props.selected ? "/projects/" + props.selected + "/workspace/review" : "/projects/react-forms-lab/workspace"}>Review page</Link> — the Review tab of the workspace.</li>
-        </ul>
-        <p className="note">Every page keeps the main navigation and the footer within reach, without scrolling back to the top.</p>
-      </div>
-
-      <details>
-        <summary>How the routes are set up · see the code</summary>
-        <pre>{`<HashRouter>\n  <Switch>\n    <Route exact path="/" component={HomePage} />\n    <Route exact path="/about" component={AboutPage} />\n    <Route exact path="/projects" component={ProjectsPage} />\n    <Route path="/projects/:slug/workspace" component={Workspace} />\n    <Route path="/projects/:slug" component={ProjectDetail} />\n    <Route exact path="/contact" component={ContactPage} />\n    <Route exact path="/practice" component={PracticePage} />\n    <Route component={NotFound} />\n  </Switch>\n</HashRouter>\n\n// The workspace route sits above the detail route:\n// /projects/:slug would also match /projects/x/workspace,\n// so the longer path is checked first.`}</pre>
-      </details>
-    </div>
-  );
+// Card tilt on hover — small, and only with a mouse.
+if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
+  cards.forEach(function (card) {
+    card.addEventListener('mousemove', function (e) {
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = 'perspective(600px) rotateY(' + (x * 6) + 'deg) rotateX(' + (-y * 6) + 'deg) translateY(-4px)';
+    });
+    card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+  });
 }
 
-function App() {
-  const [selected, setSelected] = useState(null);
-  return (
-    <HashRouter>
-      <ScrollToTop />
-      <div className="wrap">
-        <div className="topbar">
-          <div className="brand">Suman Sapkota <span>· Lab Archive</span></div>
-          <nav>
-            <NavLink exact to="/" activeClassName="now">Home</NavLink>
-            <NavLink to="/about" activeClassName="now">About</NavLink>
-            <NavLink to="/projects" activeClassName="now">Projects</NavLink>
-            <NavLink to="/contact" activeClassName="now">Contact</NavLink>
-            <NavLink to="/practice" activeClassName="now">Practice</NavLink>
-            <a href="../index.html">Coursework ↗</a>
-          </nav>
-        </div>
-        <main>
-          <Switch>
-            <Route exact path="/" component={HomePage} />
-            <Route exact path="/about" component={AboutPage} />
-            <Route exact path="/projects" component={ProjectsPage} />
-            <Route path="/projects/:slug/workspace" render={function () { return <Workspace selected={selected} />; }} />
-            <Route path="/projects/:slug" render={function () { return <ProjectDetail setSelected={setSelected} />; }} />
-            <Route exact path="/contact" component={ContactPage} />
-            <Route exact path="/practice" render={function () { return <PracticePage selected={selected} setSelected={setSelected} />; }} />
-            <Route component={NotFound} />
-          </Switch>
-        </main>
-        <footer>
-          <span>Suman Sapkota / Week 13 Friday</span>
-          <span className="f-links">
-            <a href="https://github.com/sumansapkota9/Suman-Sapkota">GitHub ↗</a>
-            <a href="../Week13%20monday/index.html">Week 13 Monday ↗</a>
-            <a href="../index.html">Back to coursework ↗</a>
-          </span>
-        </footer>
-      </div>
-    </HashRouter>
-  );
-}
+// Skip link: move keyboard focus to the main landmark.
+document.querySelector('.skip-link').addEventListener('click', function () {
+  document.getElementById('main').focus();
+});
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+// Jump to a React exercise: the link follows the dropdown choice.
+var jumpSelect = document.getElementById('jumpSelect');
+var jumpLink = document.getElementById('jumpLink');
+if (jumpSelect && jumpLink) {
+  jumpSelect.addEventListener('change', function () {
+    jumpLink.href = jumpSelect.value;
+  });
+}
 </script>
 </body>
 </html>
