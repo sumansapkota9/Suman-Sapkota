@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course Catalog App | Suman Sapkota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAEEF6; --ink:#0D1633; --ink2:#4A5578; --line:#C9D1E4;
+    --cobalt:#2F4BFF; --sun:#FFC933; --green:#22C55E; --purple:#8B5CF6;
+    --pink:#EC4899; --sky:#0EA5E9;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Figtree",system-ui,sans-serif; color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(circle, #C9D1E4 1px, transparent 1px);
+    background-size:22px 22px;
+    line-height:1.55;
+  }
+  a{color:var(--cobalt); text-decoration:none;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+  /* Top bar — NavLink row with an active state */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:18px 0; flex-wrap:wrap;
+  }
+  .topbar .brand{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:17px; letter-spacing:.01em;}
+  .topbar .brand span{color:var(--cobalt);}
+  .topbar nav{display:flex; gap:6px; flex-wrap:wrap;}
+  .topbar nav a{
+    font-size:13.5px; font-weight:600; color:var(--ink2);
+    padding:7px 12px; border-radius:999px; border:1px solid transparent;
+  }
+  .topbar nav a:hover{color:var(--ink); border-color:var(--line); background:#fff;}
+  .topbar nav a.now{color:var(--ink); border-color:var(--line); background:#fff; box-shadow:inset 0 -3px 0 var(--sun);}
+  /* Hero */
+  .hero{
+    display:grid; grid-template-columns:1.6fr 1fr; gap:28px; align-items:stretch;
+    margin-top:26px;
+  }
+  .hero-main{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:38px 40px 34px;
+  }
+  .kicker{
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--cobalt);
+    margin-bottom:16px;
+  }
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:clamp(44px, 6.4vw, 76px); line-height:.98; letter-spacing:-.02em;
+  }
+  h1 .outline{color:transparent; -webkit-text-stroke:2px var(--cobalt);}
+  .sub{margin-top:18px; font-size:17px; color:var(--ink2); max-width:52ch;}
+  .hero-links{display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;}
+  .hero-links a{
+    display:inline-block; font-weight:700; font-size:14.5px; border-radius:10px; padding:10px 16px;
+  }
+  .hero-links a.solid{background:var(--cobalt); color:#fff;}
+  .hero-links a.plain{background:#fff; color:var(--ink); border:1px solid var(--line);}
+  /* Side box */
+  .sidebox{
+    background:var(--ink); color:#fff; border-radius:16px;
+    padding:36px 30px; display:flex; flex-direction:column; justify-content:center; gap:22px;
+  }
+  .sidebox .side-kicker{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--sun);
+  }
+  .sidebox .side-big{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:30px; line-height:1.32; letter-spacing:-.01em;
+  }
+  .sidebox .side-big mark{background:var(--sun); color:var(--ink); padding:2px 8px; border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
+  .sidebox p{color:#C7D2FE; font-size:15px;}
+  .stats{display:flex; gap:18px; flex-wrap:wrap;}
+  .stat b{font-family:"Bricolage Grotesque",sans-serif; font-size:24px; display:block; line-height:1.1;}
+  .stat span{color:#C7D2FE; font-size:13px;}
+  /* Label row */
+  .labelrow{
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin:34px 0 16px; padding-top:18px; border-top:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);
+  }
+  /* Cards */
+  .grid{
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:18px;
+  }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:24px 24px 20px; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:var(--stripe, var(--cobalt));
+  }
+  .card:nth-child(1){--stripe:var(--cobalt);}
+  .card:nth-child(2){--stripe:var(--sun);}
+  .card:nth-child(3){--stripe:var(--green);}
+  .card:nth-child(4){--stripe:var(--purple);}
+  .card:nth-child(5){--stripe:var(--pink);}
+  .card:nth-child(6){--stripe:var(--sky);}
+  .card:nth-child(7){--stripe:var(--cobalt);}
+  .card .num{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--ink2);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .card .pill{
+    font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:600;
+    padding:4px 10px; border-radius:999px; background:var(--paper);
+    border:1px solid var(--line); color:var(--ink2);
+  }
+  .card h3{font-family:"Bricolage Grotesque",sans-serif; font-size:22px; font-weight:700; margin:12px 0 6px; line-height:1.2;}
+  .card p{color:var(--ink2); font-size:14.5px;}
+  .card .go{display:inline-block; margin-top:14px; font-weight:700; font-size:14px;}
+  /* Detail panel */
+  .panel{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:32px 34px; margin-top:26px;
+  }
+  .panel h2{font-family:"Bricolage Grotesque",sans-serif; font-size:32px; font-weight:800; line-height:1.15; margin:10px 0 18px;}
+  .facts{display:grid; grid-template-columns:repeat(2, 1fr); gap:14px 28px;}
+  .facts dt{font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);}
+  .facts dd{font-size:16.5px; font-weight:600; margin-top:3px;}
+  .back{display:inline-block; margin-top:22px; font-weight:700; font-size:14.5px;}
+  /* Not found */
+  .notfound{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:44px 34px; margin-top:26px; text-align:center;
+  }
+  .notfound h2{font-family:"Bricolage Grotesque",sans-serif; font-size:34px; font-weight:800; margin-bottom:10px;}
+  .notfound p{color:var(--ink2); font-size:16px;}
+  /* Footer */
+  footer{
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    padding:26px 0 40px; margin-top:40px; border-top:1px solid var(--line);
+    font-size:13.5px; color:var(--ink2); font-weight:600;
+  }
+  footer .f-links{display:flex; gap:16px; flex-wrap:wrap;}
+  @media (max-width: 760px){
+    .hero{grid-template-columns:1fr;}
+    .grid{grid-template-columns:1fr;}
+    .hero-main{padding:28px 24px;}
+    .facts{grid-template-columns:1fr;}
+  }
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-router-dom@5.3.4/umd/react-router-dom.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Turn on JavaScript to use this page.</noscript>
+<script type="text/babel">
+// React Router v5, loaded from the CDN above. HashRouter keeps the routes
+// working on plain static hosting: the address after # changes, the page
+// never reloads, and a refresh always lands back on this file.
+const { HashRouter, Route, Switch, Link, NavLink, useParams } = window.ReactRouterDOM;
+
+// The seven courses from the 2026-2 semester. Web Programming and Discrete
+// Mathematics carry 3 credits; the other five carry 2 credits each.
+const COURSES = [
+  { id: "13534_011", code: "13534_011", title: "Special Topics in English", instructor: "Portia Fay Gray", credits: 2, semester: "2026-2" },
+  { id: "15052_002", code: "15052_002", title: "Career Development English", instructor: "Williams John Lincoln", credits: 2, semester: "2026-2" },
+  { id: "15053_002", code: "15053_002", title: "Intensive English Reading", instructor: "Dean Jorgensen", credits: 2, semester: "2026-2" },
+  { id: "15999_001", code: "15999_001", title: "Exploring Modern Korean History through K-movies", instructor: "Kim Hyejoong", credits: 2, semester: "2026-2" },
+  { id: "16023_001", code: "16023_001", title: "Introduction to Happiness Studies", instructor: "Youn Joo Han", credits: 2, semester: "2026-2" },
+  { id: "K0124_002", code: "K0124_002", title: "Discrete Mathematics", instructor: "Mohammad Arif", credits: 3, semester: "2026-2" },
+  { id: "K0126_002", code: "K0126_002", title: "Web Programming", instructor: "Toshpulatov Mukhiddin Amonkulovich", credits: 3, semester: "2026-2" }
+];
+
+function HomePage() {
+  const totalCredits = COURSES.reduce(function (sum, c) { return sum + c.credits; }, 0);
+  return (
+    <div>
+      <div className="hero">
+        <div className="hero-main">
+          <div className="kicker">Week 13 · React Router &amp; Navigation</div>
+          <h1>Course<br /><span className="outline">Catalog</span></h1>
+          <p className="sub">Seven courses from the 2026-2 semester, in one place. Open a course to see its number, instructor, credits and semester.</p>
+          <div className="hero-links">
+            <Link className="solid" to="/courses">Browse all courses →</Link>
+            <Link className="plain" to="/about">About this catalog</Link>
+          </div>
+        </div>
+        <div className="sidebox">
+          <div className="side-kicker">At a glance</div>
+          <div className="side-big">Seven courses, <mark>one catalog</mark>.</div>
+          <p>Every course opens its own detail page, and the address bar follows along — a refresh keeps the same course on screen.</p>
+          <div className="stats">
+            <div className="stat"><b>{COURSES.length}</b><span>courses</span></div>
+            <div className="stat"><b>{totalCredits}</b><span>credits total</span></div>
+            <div className="stat"><b>2026-2</b><span>semester</span></div>
+          </div>
+        </div>
+      </div>
+      <div className="labelrow"><span>Featured courses</span><span>2 of 7</span></div>
+      <div className="grid">
+        {COURSES.filter(function (c) { return c.credits === 3; }).map(function (c) {
+          return (
+            <article className="card" key={c.id}>
+              <div className="num"><span>{c.code}</span><span className="pill">{c.credits} credits</span></div>
+              <h3>{c.title}</h3>
+              <p>{c.instructor} · {c.semester}</p>
+              <Link className="go" to={"/courses/" + c.id}>View details →</Link>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CoursesPage() {
+  return (
+    <div>
+      <div className="labelrow"><span>All courses</span><span>{COURSES.length} courses · 2026-2</span></div>
+      <div className="grid">
+        {COURSES.map(function (c) {
+          return (
+            <article className="card" key={c.id}>
+              <div className="num"><span>{c.code}</span><span className="pill">{c.credits} credits</span></div>
+              <h3>{c.title}</h3>
+              <p>{c.instructor} · {c.semester}</p>
+              <Link className="go" to={"/courses/" + c.id}>View details →</Link>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function CourseDetail() {
+  const { id } = useParams();
+  const course = COURSES.find(function (c) { return c.id === id; });
+  if (!course) {
+    return (
+      <div className="notfound">
+        <h2>Course not found.</h2>
+        <p>No course in this catalog uses the number “{id}”.</p>
+        <Link className="back" to="/courses">← Back to all courses</Link>
+      </div>
+    );
+  }
+  return (
+    <div className="panel">
+      <div className="kicker">Course detail</div>
+      <h2>{course.title}</h2>
+      <dl className="facts">
+        <div><dt>Course Number</dt><dd>{course.code}</dd></div>
+        <div><dt>Instructor</dt><dd>{course.instructor}</dd></div>
+        <div><dt>Credits</dt><dd>{course.credits}</dd></div>
+        <div><dt>Semester</dt><dd>{course.semester}</dd></div>
+      </dl>
+      <Link className="back" to="/courses">← Back to all courses</Link>
+    </div>
+  );
+}
+
+function AboutPage() {
+  return (
+    <div className="panel">
+      <div className="kicker">About</div>
+      <h2>What this catalog lists</h2>
+      <p style={{ color: "var(--ink2)", fontSize: "16.5px", maxWidth: "62ch" }}>
+        This catalog lists the seven courses from the 2026-2 semester at Gachon University,
+        with each course number, title, instructor, credit count and semester.
+        The home page shows the two 3-credit courses first; the courses page shows all seven.
+        A wrong course number, or a wrong address, opens a “not found” page inside the app
+        instead of a browser error page.
+      </p>
+      <Link className="back" to="/courses">Browse all courses →</Link>
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="notfound">
+      <h2>Page not found.</h2>
+      <p>That address does not match any page in this catalog.</p>
+      <Link className="back" to="/">← Back to home</Link>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <HashRouter>
+      <div className="wrap">
+        <div className="topbar">
+          <div className="brand">Course <span>Catalog</span></div>
+          <nav>
+            <NavLink exact to="/" activeClassName="now">Home</NavLink>
+            <NavLink to="/courses" activeClassName="now">Courses</NavLink>
+            <NavLink to="/about" activeClassName="now">About</NavLink>
+            <a href="../index.html">Coursework ↗</a>
+          </nav>
+        </div>
+        <main>
+          <Switch>
+            <Route exact path="/" component={HomePage} />
+            <Route exact path="/courses" component={CoursesPage} />
+            <Route path="/courses/:id" component={CourseDetail} />
+            <Route exact path="/about" component={AboutPage} />
+            <Route component={NotFound} />
+          </Switch>
+        </main>
+        <footer>
+          <span>Suman Sapkota / Week 13 — Course Catalog</span>
+          <span className="f-links">
+            <a href="https://github.com/sumansapkota9/Suman-Sapkota">GitHub ↗</a>
+            <a href="../Week13%20friday/index.html">Week 13 Friday ↗</a>
+            <a href="../index.html">Back to coursework ↗</a>
+          </span>
+        </footer>
+      </div>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
