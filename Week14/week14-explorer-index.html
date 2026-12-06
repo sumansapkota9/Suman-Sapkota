@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 14 — GitHub Repository Explorer | Suman Sapkota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAEEF6; --ink:#0D1633; --ink2:#4A5578; --line:#C9D1E4;
+    --cobalt:#2F4BFF; --sun:#FFC933; --green:#22C55E; --purple:#8B5CF6;
+    --pink:#EC4899; --sky:#0EA5E9; --red:#DC2626;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Figtree",system-ui,sans-serif; color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(circle, #C9D1E4 1px, transparent 1px);
+    background-size:22px 22px;
+    line-height:1.55;
+  }
+  a{color:var(--cobalt); text-decoration:none;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
+  /* Top bar */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:18px 0; flex-wrap:wrap;
+  }
+  .topbar .brand{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:17px; letter-spacing:.01em;}
+  .topbar .brand span{color:var(--cobalt);}
+  .topbar .crumb{font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);}
+  /* Hero */
+  .hero{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:38px 40px 34px; margin-top:26px; position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:var(--cobalt);
+  }
+  .kicker{
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--cobalt);
+    margin-bottom:16px;
+  }
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:clamp(40px, 6vw, 68px); line-height:.98; letter-spacing:-.02em;
+  }
+  h1 .outline{color:transparent; -webkit-text-stroke:2px var(--cobalt);}
+  .sub{margin-top:18px; font-size:17px; color:var(--ink2); max-width:56ch;}
+  .byline{margin-top:14px; font-size:13.5px; font-weight:600; color:var(--ink2);}
+  /* Search */
+  .search{
+    display:flex; gap:10px; flex-wrap:wrap; margin-top:24px;
+  }
+  .search input{
+    flex:1; min-width:220px; font-family:"JetBrains Mono",monospace; font-size:15px;
+    padding:12px 16px; border:1px solid var(--line); border-radius:10px;
+    background:var(--paper); color:var(--ink); outline:none;
+  }
+  .search input:focus{border-color:var(--cobalt); box-shadow:0 0 0 3px rgba(47,75,255,.15); background:#fff;}
+  .search button{
+    font-family:"Figtree",sans-serif; font-weight:700; font-size:15px;
+    padding:12px 22px; border:none; border-radius:10px; cursor:pointer;
+    background:var(--cobalt); color:#fff;
+  }
+  .search button:disabled{background:var(--ink2); cursor:wait;}
+  .search button:hover:not(:disabled){filter:brightness(1.08);}
+  .note{margin-top:12px; font-size:13.5px; color:var(--ink2);}
+  /* Status messages */
+  .status{
+    margin-top:22px; border-radius:12px; padding:16px 20px; font-size:15px; font-weight:600;
+  }
+  .status.loading{background:#fff; border:1px solid var(--line); color:var(--ink2);}
+  .status.error{background:#fff; border:1px solid var(--red); color:var(--red);}
+  .status.empty{background:#fff; border:1px solid var(--line); color:var(--ink2);}
+  /* Label row */
+  .labelrow{
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin:34px 0 16px; padding-top:18px; border-top:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);
+  }
+  .labelrow .filtered{color:var(--cobalt);}
+  /* Cards */
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:24px 24px 20px; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:var(--stripe, var(--cobalt));
+  }
+  /* Profile */
+  .profile{
+    display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start;
+  }
+  .profile img{
+    width:120px; height:120px; border-radius:50%; object-fit:cover;
+    border:3px solid var(--paper); background:var(--sun); flex:none;
+  }
+  .profile .who{flex:1; min-width:240px;}
+  .profile .who h2{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:30px; line-height:1.1;
+  }
+  .profile .who .handle{font-family:"JetBrains Mono",monospace; font-size:14px; font-weight:600; color:var(--cobalt); margin-top:4px;}
+  .profile .who p{margin-top:10px; color:var(--ink2); font-size:15.5px;}
+  .pstats{display:flex; gap:22px; flex-wrap:wrap; margin-top:16px;}
+  .pstat b{font-family:"Bricolage Grotesque",sans-serif; font-size:24px; display:block; line-height:1.1;}
+  .pstat span{color:var(--ink2); font-size:13px;}
+  /* Summary cards */
+  .grid3{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:18px;
+  }
+  .grid3 .card:nth-child(1){--stripe:var(--cobalt);}
+  .grid3 .card:nth-child(2){--stripe:var(--sun);}
+  .grid3 .card:nth-child(3){--stripe:var(--green);}
+  .sum b{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:44px; line-height:1; display:block;
+  }
+  .sum span{display:block; margin-top:8px; font-size:14px; font-weight:600; color:var(--ink2);}
+  /* Filter row */
+  .filterbar{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    margin:34px 0 16px; padding-top:18px; border-top:1px solid var(--line);
+  }
+  .filterbar label{
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);
+  }
+  .filterbar select{
+    font-family:"Figtree",sans-serif; font-size:15px; font-weight:600; color:var(--ink);
+    padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer;
+  }
+  .filterbar .count{font-size:14px; font-weight:600; color:var(--ink2); margin-left:auto;}
+  /* Repo list */
+  .grid2{
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:18px;
+  }
+  .grid2 .card:nth-child(6n+1){--stripe:var(--cobalt);}
+  .grid2 .card:nth-child(6n+2){--stripe:var(--sun);}
+  .grid2 .card:nth-child(6n+3){--stripe:var(--green);}
+  .grid2 .card:nth-child(6n+4){--stripe:var(--purple);}
+  .grid2 .card:nth-child(6n+5){--stripe:var(--pink);}
+  .grid2 .card:nth-child(6n+6){--stripe:var(--sky);}
+  .repo h3{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:21px; line-height:1.2;}
+  .repo h3 a{color:var(--ink);}
+  .repo h3 a:hover{color:var(--cobalt);}
+  .repo .desc{margin-top:8px; font-size:15px; color:var(--ink2); min-height:44px;}
+  .repo .meta{
+    display:flex; gap:16px; flex-wrap:wrap; margin-top:14px;
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600; color:var(--ink2);
+  }
+  .repo .meta .star{color:var(--ink);}
+  .repo .view{
+    display:inline-block; margin-top:16px; font-weight:700; font-size:14.5px;
+    border-radius:10px; padding:9px 14px; background:var(--paper); border:1px solid var(--line);
+  }
+  .repo .view:hover{background:var(--cobalt); color:#fff; border-color:var(--cobalt);}
+  /* Footer */
+  footer{
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin:44px 0 30px; padding-top:18px; border-top:1px solid var(--line);
+    font-size:13.5px; font-weight:600; color:var(--ink2);
+  }
+  footer .f-links{display:flex; gap:18px; flex-wrap:wrap;}
+  @media (max-width:760px){
+    .grid3{grid-template-columns:1fr;}
+    .grid2{grid-template-columns:1fr;}
+    .hero{padding:28px 22px;}
+    .profile img{width:96px; height:96px;}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const DEFAULT_USER = "sumansapkota9";
+
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric", month: "short", year: "numeric"
+  });
+}
+
+function App() {
+  const [input, setInput] = useState(DEFAULT_USER);
+  const [searched, setSearched] = useState(DEFAULT_USER);
+  const [searchId, setSearchId] = useState(0);
+  const [profile, setProfile] = useState(null);
+  const [repos, setRepos] = useState([]);
+  const [filter, setFilter] = useState("All");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const controllerRef = useRef(null);
+
+  useEffect(function () {
+    if (!searched) return;
+    if (controllerRef.current) controllerRef.current.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setLoading(true);
+    setError("");
+    setProfile(null);
+    setRepos([]);
+    setFilter("All");
+
+    Promise.all([
+      fetch("https://api.github.com/users/" + searched, { signal: controller.signal }),
+      fetch("https://api.github.com/users/" + searched + "/repos?per_page=100", { signal: controller.signal })
+    ])
+      .then(function (responses) {
+        const profileRes = responses[0];
+        const reposRes = responses[1];
+        if (profileRes.status === 404) {
+          throw new Error("No GitHub user found with that name.");
+        }
+        if (profileRes.status === 403) {
+          throw new Error("GitHub API limit reached. Wait a while, then search again.");
+        }
+        if (!profileRes.ok || !reposRes.ok) {
+          throw new Error("GitHub data could not be loaded. Search again.");
+        }
+        return Promise.all([profileRes.json(), reposRes.json()]);
+      })
+      .then(function (data) {
+        setProfile(data[0]);
+        setRepos(data[1]);
+      })
+      .catch(function (err) {
+        if (err.name === "AbortError") return;
+        setProfile(null);
+        setRepos([]);
+        setError(err.message || "The request failed. Check the connection, then search again.");
+      })
+      .finally(function () {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return function () { controller.abort(); };
+  }, [searched, searchId]);
+
+  function runSearch(e) {
+    e.preventDefault();
+    const name = input.trim();
+    if (!name) {
+      setError("Type a GitHub username first.");
+      return;
+    }
+    setSearched(name);
+    setSearchId(function (n) { return n + 1; });
+  }
+
+  // Languages present in the loaded repositories, with a count for each one.
+  const languageCounts = {};
+  repos.forEach(function (repo) {
+    if (repo.language) {
+      languageCounts[repo.language] = (languageCounts[repo.language] || 0) + 1;
+    }
+  });
+  const languages = Object.keys(languageCounts).sort();
+
+  // The filter applies to the repository list AND to the totals below.
+  const shownRepos = filter === "All"
+    ? repos
+    : repos.filter(function (repo) { return repo.language === filter; });
+
+  const totalStars = shownRepos.reduce(function (sum, repo) {
+    return sum + repo.stargazers_count;
+  }, 0);
+  const languageTotal = {};
+  shownRepos.forEach(function (repo) {
+    if (repo.language) languageTotal[repo.language] = true;
+  });
+  const languageCount = Object.keys(languageTotal).length;
+
+  return (
+    <div className="wrap">
+      <header className="topbar">
+        <div className="brand">Suman <span>Sapkota</span></div>
+        <div className="crumb">Week 14 · Fetch API</div>
+      </header>
+
+      <section className="hero">
+        <p className="kicker">Week 14 · GitHub API</p>
+        <h1>Repository <span className="outline">Explorer</span></h1>
+        <p className="sub">Type a GitHub username to see the public profile, the public repositories, and the totals for the repositories on screen.</p>
+        <p className="byline">Suman Sapkota · 202637609 · Web Programming</p>
+
+        <form className="search" onSubmit={runSearch}>
+          <input
+            type="text"
+            value={input}
+            onChange={function (e) { setInput(e.target.value); }}
+            placeholder="GitHub username"
+            aria-label="GitHub username"
+          />
+          <button type="submit" disabled={loading}>
+            {loading ? "Searching…" : "Search"}
+          </button>
+        </form>
+        <p className="note">Results come from the public GitHub API at the time of the search.</p>
+
+        {loading && (
+          <p className="status loading">Loading GitHub data…</p>
+        )}
+        {error && !loading && (
+          <p className="status error">{error}</p>
+        )}
+      </section>
+
+      {profile && !loading && (
+        <div>
+          <div className="labelrow">
+            <span>Profile</span>
+            <span>@{profile.login}</span>
+          </div>
+
+          <section className="card profile" style={{"--stripe": "var(--cobalt)"}}>
+            <img src={profile.avatar_url} alt={"Profile photo of " + profile.login} />
+            <div className="who">
+              <h2>{profile.name || profile.login}</h2>
+              <p className="handle">
+                <a href={profile.html_url} target="_blank" rel="noopener noreferrer">@{profile.login} ↗</a>
+              </p>
+              <p>{profile.bio || "No bio available."}</p>
+              <div className="pstats">
+                <div className="pstat"><b>{profile.followers}</b><span>Followers</span></div>
+                <div className="pstat"><b>{profile.following}</b><span>Following</span></div>
+                <div className="pstat"><b>{profile.public_repos}</b><span>Public repositories</span></div>
+              </div>
+            </div>
+          </section>
+
+          <div className="labelrow">
+            <span>Totals</span>
+            {filter === "All"
+              ? <span>All repositories</span>
+              : <span className="filtered">Filtered totals · {filter} only</span>}
+          </div>
+
+          <section className="grid3">
+            <div className="card sum">
+              <b>{shownRepos.length}</b>
+              <span>Repositories</span>
+            </div>
+            <div className="card sum">
+              <b>{totalStars}</b>
+              <span>Total stars</span>
+            </div>
+            <div className="card sum">
+              <b>{languageCount}</b>
+              <span>Languages</span>
+            </div>
+          </section>
+
+          <div className="filterbar">
+            <label htmlFor="lang-filter">Filter by language</label>
+            <select
+              id="lang-filter"
+              value={filter}
+              onChange={function (e) { setFilter(e.target.value); }}
+            >
+              <option value="All">All languages</option>
+              {languages.map(function (lang) {
+                return (
+                  <option key={lang} value={lang}>
+                    {lang} ({languageCounts[lang]})
+                  </option>
+                );
+              })}
+            </select>
+            <span className="count">
+              Showing {shownRepos.length} of {repos.length} repositories
+            </span>
+          </div>
+
+          {repos.length === 0 ? (
+            <p className="status empty">This account has no public repositories.</p>
+          ) : shownRepos.length === 0 ? (
+            <p className="status empty">No repositories use {filter}.</p>
+          ) : (
+            <section className="grid2">
+              {shownRepos.map(function (repo) {
+                return (
+                  <article className="card repo" key={repo.id}>
+                    <h3>
+                      <a href={repo.html_url} target="_blank" rel="noopener noreferrer">{repo.name}</a>
+                    </h3>
+                    <p className="desc">{repo.description || "No description."}</p>
+                    <div className="meta">
+                      <span className="star">★ {repo.stargazers_count}</span>
+                      <span>{repo.language || "Language not listed"}</span>
+                      <span>Updated {formatDate(repo.updated_at)}</span>
+                    </div>
+                    <a className="view" href={repo.html_url} target="_blank" rel="noopener noreferrer">
+                      View Repository ↗
+                    </a>
+                  </article>
+                );
+              })}
+            </section>
+          )}
+        </div>
+      )}
+
+      <footer>
+        <span>Suman Sapkota / Week 14</span>
+        <span className="f-links">
+          <a href="https://github.com/sumansapkota9/Suman-Sapkota">GitHub ↗</a>
+          <a href="../index.html">Back to coursework ↗</a>
+        </span>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

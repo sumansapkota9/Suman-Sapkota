@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 14 — Fetch API Exercises | Suman Sapkota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAEEF6; --ink:#0D1633; --ink2:#4A5578; --line:#C9D1E4;
+    --cobalt:#2F4BFF; --sun:#FFC933; --green:#22C55E; --purple:#8B5CF6;
+    --pink:#EC4899; --sky:#0EA5E9; --red:#DC2626;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Figtree",system-ui,sans-serif; color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(circle, #C9D1E4 1px, transparent 1px);
+    background-size:22px 22px;
+    line-height:1.55;
+  }
+  a{color:var(--cobalt); text-decoration:none;}
+  .wrap{max-width:960px; margin:0 auto; padding:0 24px;}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:18px 0; flex-wrap:wrap;
+  }
+  .topbar .brand{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:17px; letter-spacing:.01em;}
+  .topbar .brand span{color:var(--cobalt);}
+  .topbar .weekpill{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    padding:6px 12px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; color:var(--ink2);
+  }
+  .hero{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:38px 40px 34px; margin-top:26px; position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:var(--cobalt);
+  }
+  .kicker{
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--cobalt);
+    margin-bottom:16px;
+  }
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:clamp(40px, 6vw, 64px); line-height:.98; letter-spacing:-.02em;
+  }
+  h1 .outline{color:transparent; -webkit-text-stroke:2px var(--cobalt);}
+  .sub{margin-top:18px; font-size:17px; color:var(--ink2); max-width:56ch;}
+  .byline{margin-top:14px; font-size:13.5px; font-weight:600; color:var(--ink2);}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:20px;}
+  .chip{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
+  }
+  .chip b{color:var(--cobalt);}
+  .note{
+    margin-top:18px; padding:14px 18px; border:1px solid var(--line); border-radius:12px;
+    background:var(--paper); font-size:14.5px; color:var(--ink2);
+  }
+  .note b{color:var(--ink);}
+  .labelrow{
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin:34px 0 16px; padding-top:18px; border-top:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);
+  }
+  .grid{display:grid; grid-template-columns:1fr; gap:22px;}
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:26px 28px 24px; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:var(--stripe, var(--cobalt));
+  }
+  .card:nth-child(1){--stripe:var(--cobalt);}
+  .card:nth-child(2){--stripe:var(--sun);}
+  .card:nth-child(3){--stripe:var(--green);}
+  .card:nth-child(4){--stripe:var(--purple);}
+  .card .num{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--ink2);
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .card .pill{
+    font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:600;
+    padding:4px 10px; border-radius:999px; background:var(--paper);
+    border:1px solid var(--line); color:var(--ink2);
+  }
+  .card h2{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:26px; line-height:1.12; letter-spacing:-.01em; margin:14px 0 8px;
+  }
+  .card p{color:var(--ink2); font-size:15.5px; max-width:72ch;}
+  .card p + p{margin-top:8px;}
+  .code{
+    margin-top:16px; background:var(--ink); color:#E6EBF7; border-radius:12px;
+    padding:18px 20px; overflow-x:auto;
+    font-family:"JetBrains Mono",monospace; font-size:13px; line-height:1.65;
+  }
+  .code .cm{color:#8B9CC9;}
+  .demo{
+    margin-top:16px; background:var(--paper); border:1px solid var(--line);
+    border-radius:12px; padding:18px 20px;
+  }
+  .demo .demo-label{
+    font-family:"JetBrains Mono",monospace; font-size:11.5px; font-weight:600;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--ink2); margin-bottom:12px;
+  }
+  .btnrow{display:flex; gap:10px; flex-wrap:wrap;}
+  .btn{
+    font-family:"Figtree",sans-serif; font-weight:700; font-size:14.5px;
+    border-radius:10px; padding:10px 16px; cursor:pointer; border:1px solid transparent;
+  }
+  .btn.solid{background:var(--cobalt); color:#fff;}
+  .btn.plain{background:#fff; color:var(--ink); border-color:var(--line);}
+  .btn:disabled{opacity:.55; cursor:default;}
+  .status{
+    margin-top:14px; font-family:"JetBrains Mono",monospace; font-size:13px;
+    font-weight:600; color:var(--ink2);
+  }
+  .status.loading{color:var(--cobalt);}
+  .result{
+    margin-top:12px; background:#fff; border:1px solid var(--line);
+    border-radius:10px; padding:16px 18px;
+  }
+  .result h3{font-family:"Bricolage Grotesque",sans-serif; font-size:19px; line-height:1.25; margin-bottom:6px;}
+  .result p{color:var(--ink2); font-size:15px; white-space:pre-line;}
+  .result .meta{
+    font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink2);
+    margin-top:10px;
+  }
+  .err{
+    margin-top:12px; background:#FDECEC; border:1px solid #F5B5B5; color:#991B1B;
+    border-radius:10px; padding:14px 16px; font-size:14.5px; font-weight:600;
+  }
+  .idle{
+    margin-top:12px; color:var(--ink2); font-size:14.5px;
+    border:1px dashed var(--line); border-radius:10px; padding:14px 16px; background:#fff;
+  }
+  .kv{display:grid; gap:6px; margin-top:12px;}
+  .kv .row{
+    display:flex; gap:12px; align-items:baseline; background:#fff;
+    border:1px solid var(--line); border-radius:8px; padding:9px 12px; font-size:14px;
+  }
+  .kv .k{font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600; color:var(--ink2); min-width:110px;}
+  .kv .v{font-family:"JetBrains Mono",monospace; font-size:13px; font-weight:600; color:var(--ink); word-break:break-all;}
+  .kv .v.bad{color:var(--red);}
+  .kv .v.good{color:#15803D;}
+  .twocol{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
+  .same{
+    margin-top:12px; font-family:"JetBrains Mono",monospace; font-size:13.5px; font-weight:600;
+    padding:10px 14px; border-radius:10px; background:#EAFBF0; border:1px solid #86EFAC; color:#15803D;
+  }
+  .same.no{background:#FDECEC; border-color:#F5B5B5; color:#991B1B;}
+  footer{
+    margin:34px 0 40px; padding-top:18px; border-top:1px solid var(--line);
+    font-size:13.5px; color:var(--ink2); display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  footer .mono{font-family:"JetBrains Mono",monospace; font-size:12.5px;}
+  @media (max-width: 640px){
+    .hero{padding:28px 24px;}
+    .card{padding:22px 20px;}
+    .twocol{grid-template-columns:1fr;}
+  }
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Turn on JavaScript to use this page.</noscript>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const POST_URL = "https://jsonplaceholder.typicode.com/posts/1";
+const MISSING_URL = "https://jsonplaceholder.typicode.com/posts/999999";
+
+// ---------- Exercise 1: async work inside useEffect ----------
+function EffectDemo() {
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [runId, setRunId] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPost() {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await fetch(POST_URL);
+        if (!res.ok) throw new Error("Post not found.");
+        const data = await res.json();
+        if (!cancelled) setPost(data);
+      } catch (err) {
+        if (!cancelled) {
+          setPost(null);
+          setError("The post did not load. Check the connection and try again.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadPost();
+    return function () { cancelled = true; };
+  }, [runId]);
+
+  return (
+    <div className="demo">
+      <div className="demo-label">Live demo — runs when the page loads</div>
+      <div className="btnrow">
+        <button className="btn solid" onClick={() => setRunId(function (n) { return n + 1; })} disabled={loading}>
+          Run the effect again
+        </button>
+      </div>
+      {loading && <div className="status loading">Loading…</div>}
+      {error && <div className="err">{error}</div>}
+      {!loading && !error && post && (
+        <div className="result">
+          <h3>{post.title}</h3>
+          <p>{post.body}</p>
+          <div className="meta">Post id: {post.id} · User id: {post.userId}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Exercise 2: fetch one post with a button ----------
+function ButtonFetchDemo() {
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [started, setStarted] = useState(false);
+
+  async function loadPost() {
+    setStarted(true);
+    setLoading(true);
+    setError("");
+    setPost(null);
+    try {
+      const res = await fetch(POST_URL);
+      if (!res.ok) throw new Error("Post not found.");
+      const data = await res.json();
+      setPost(data);
+    } catch (err) {
+      setError("The post did not load. Check the connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="demo">
+      <div className="demo-label">Live demo — fetch on a button press</div>
+      <div className="btnrow">
+        <button className="btn solid" onClick={loadPost} disabled={loading}>
+          Load Post #1
+        </button>
+      </div>
+      {!started && <div className="idle">Nothing loaded yet. Press the button to fetch the post.</div>}
+      {loading && <div className="status loading">Loading…</div>}
+      {error && <div className="err">{error}</div>}
+      {!loading && !error && post && (
+        <div className="result">
+          <h3>{post.title}</h3>
+          <p>{post.body}</p>
+          <div className="meta">Post id: {post.id} · User id: {post.userId}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Exercise 3: JSON.parse() vs response.json() ----------
+function TwoWaysDemo() {
+  const [byParse, setByParse] = useState(null);
+  const [byJson, setByJson] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [started, setStarted] = useState(false);
+
+  async function fetchBoth() {
+    setStarted(true);
+    setLoading(true);
+    setError("");
+    setByParse(null);
+    setByJson(null);
+    try {
+      const resA = await fetch(POST_URL);
+      if (!resA.ok) throw new Error("Post not found.");
+      const parsed = JSON.parse(await resA.text());
+
+      const resB = await fetch(POST_URL);
+      if (!resB.ok) throw new Error("Post not found.");
+      const direct = await resB.json();
+
+      setByParse(parsed);
+      setByJson(direct);
+    } catch (err) {
+      setError("The post did not load. Check the connection and try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const same = byParse && byJson && JSON.stringify(byParse) === JSON.stringify(byJson);
+
+  return (
+    <div className="demo">
+      <div className="demo-label">Live demo — the same post, read two ways</div>
+      <div className="btnrow">
+        <button className="btn solid" onClick={fetchBoth} disabled={loading}>
+          Fetch both ways
+        </button>
+      </div>
+      {!started && <div className="idle">Nothing loaded yet. Press the button to fetch the post twice.</div>}
+      {loading && <div className="status loading">Loading…</div>}
+      {error && <div className="err">{error}</div>}
+      {!loading && !error && byParse && byJson && (
+        <div>
+          <div className="twocol">
+            <div className="result">
+              <h3>JSON.parse()</h3>
+              <p>{byParse.title}</p>
+              <div className="meta">Post id: {byParse.id}</div>
+            </div>
+            <div className="result">
+              <h3>response.json()</h3>
+              <p>{byJson.title}</p>
+              <div className="meta">Post id: {byJson.id}</div>
+            </div>
+          </div>
+          <div className={same ? "same" : "same no"}>
+            {same ? "Same object: yes — both ways give the same result." : "Same object: no — the two results differ."}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Exercise 4: status and content-type ----------
+function StatusDemo() {
+  const [info, setInfo] = useState(null);
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [started, setStarted] = useState(false);
+
+  async function checkUrl(url) {
+    setStarted(true);
+    setLoading(true);
+    setError("");
+    setInfo(null);
+    setPost(null);
+    try {
+      const res = await fetch(url);
+      setInfo({
+        url: url,
+        status: res.status,
+        ok: res.ok,
+        type: res.headers.get("content-type") || "(no content-type header)"
+      });
+      if (!res.ok) throw new Error("No post at this address. Status " + res.status + ".");
+      const data = await res.json();
+      setPost(data);
+    } catch (err) {
+      setError(err.message || "The request failed.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="demo">
+      <div className="demo-label">Live demo — two addresses, two answers</div>
+      <div className="btnrow">
+        <button className="btn solid" onClick={() => checkUrl(POST_URL)} disabled={loading}>
+          Fetch an existing post
+        </button>
+        <button className="btn plain" onClick={() => checkUrl(MISSING_URL)} disabled={loading}>
+          Fetch a missing post
+        </button>
+      </div>
+      {!started && <div className="idle">Nothing checked yet. Press a button to see the status of each address.</div>}
+      {loading && <div className="status loading">Loading…</div>}
+      {info && (
+        <div className="kv">
+          <div className="row"><span className="k">Address</span><span className="v">{info.url}</span></div>
+          <div className="row"><span className="k">Status</span><span className={info.ok ? "v good" : "v bad"}>{info.status}</span></div>
+          <div className="row"><span className="k">res.ok</span><span className={info.ok ? "v good" : "v bad"}>{info.ok ? "true" : "false"}</span></div>
+          <div className="row"><span className="k">Content-Type</span><span className="v">{info.type}</span></div>
+        </div>
+      )}
+      {error && <div className="err">{error}</div>}
+      {!loading && !error && post && (
+        <div className="result">
+          <h3>{post.title}</h3>
+          <p>{post.body}</p>
+          <div className="meta">Post id: {post.id} · User id: {post.userId}</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- Page ----------
+function App() {
+  return (
+    <div className="wrap">
+      <header className="topbar">
+        <div className="brand">Suman Sapkota<span> · Web Programming</span></div>
+        <div className="weekpill">WEEK 14</div>
+      </header>
+
+      <section className="hero">
+        <div className="kicker">Web Programming · Week 14</div>
+        <h1>Fetch API <span className="outline">exercises</span></h1>
+        <p className="sub">Four small demos that fetch real data from a test API. Each demo shows a loading state while the request runs and a clear message when the request fails.</p>
+        <div className="byline">Suman Sapkota · Web Programming</div>
+        <div className="chips">
+          <span className="chip"><b>4</b> exercises</span>
+          <span className="chip">React 18</span>
+          <span className="chip">JSONPlaceholder</span>
+          <span className="chip">Live demos</span>
+        </div>
+        <div className="note"><b>How the demos work:</b> every result on this page comes from the API at run time. Press a Run button to fetch, and the page shows exactly what the API returns — nothing here is typed in advance.</div>
+      </section>
+
+      <div className="labelrow"><span>Exercises 01 — 04</span><span>fetch · loading · error</span></div>
+
+      <main className="grid">
+        <section className="card">
+          <div className="num"><span>Exercise 01</span><span className="pill">useEffect</span></div>
+          <h2>A promise is not a cleanup function</h2>
+          <p>useEffect expects the returned value to be a cleanup function, or nothing at all. An async function always returns a promise, so writing useEffect as an async function hands React a promise where a cleanup function belongs — and the cleanup never runs.</p>
+          <p>The fix keeps the effect itself plain: the async work goes in a small function inside the effect, and the effect calls that function. The demo below fetches one post when the page loads, using exactly that pattern.</p>
+          <pre className="code">{`// Wrong: an async function returns a promise,
+// and useEffect treats the returned value as cleanup.
+useEffect(async () => {
+  const res = await fetch(url);
+  const data = await res.json();
+  setPost(data);
+}, []);
+
+// Right: the async work lives in a function
+// inside the effect, and the effect calls it.
+useEffect(() => {
+  async function loadPost() {
+    const res = await fetch(
+      "https://jsonplaceholder.typicode.com/posts/1"
+    );
+    const data = await res.json();
+    setPost(data);
+  }
+  loadPost();
+}, [runId]);`}</pre>
+          <EffectDemo />
+        </section>
+
+        <section className="card">
+          <div className="num"><span>Exercise 02</span><span className="pill">fetch</span></div>
+          <h2>Load one post with a button</h2>
+          <p>fetch returns a promise that resolves to a response. The response body still needs one more step: response.json() turns the JSON text into a JavaScript object. Until that object arrives, the page shows a loading state, and when the request fails, the page shows an error message instead of staying blank.</p>
+          <p>The button below fetches post #1 from JSONPlaceholder and shows the title and the body that the API returns.</p>
+          <pre className="code">{`async function loadPost() {
+  setLoading(true);
+  setError("");
+  try {
+    const res = await fetch(
+      "https://jsonplaceholder.typicode.com/posts/1"
+    );
+    if (!res.ok) throw new Error("Post not found.");
+    const data = await res.json();
+    setPost(data);
+  } catch (err) {
+    setError("The post did not load.");
+  } finally {
+    setLoading(false);
+  }
+}`}</pre>
+          <ButtonFetchDemo />
+        </section>
+
+        <section className="card">
+          <div className="num"><span>Exercise 03</span><span className="pill">JSON</span></div>
+          <h2>Two ways to read the same JSON</h2>
+          <p>A response body arrives as text. One way reads that text and parses it by hand: response.text() gives the raw JSON string, and JSON.parse() turns the string into an object. The shorter way skips the middle step: response.json() reads the text and parses it in one call.</p>
+          <p>Both ways end with the same object. The demo below fetches the same post twice — once each way — and compares the two results.</p>
+          <pre className="code">{`// Way one: read the text, then parse it.
+const resA = await fetch(url);
+const byParse = JSON.parse(await resA.text());
+
+// Way two: let the response parse it in one step.
+const resB = await fetch(url);
+const byJson = await resB.json();
+
+// Both hold the same object.
+JSON.stringify(byParse) === JSON.stringify(byJson);
+// true`}</pre>
+          <TwoWaysDemo />
+        </section>
+
+        <section className="card">
+          <div className="num"><span>Exercise 04</span><span className="pill">status</span></div>
+          <h2>Read the status before the body</h2>
+          <p>fetch only rejects on a network failure. A missing page still resolves — with a 404 status. So the status needs a check first: res.ok is true only for statuses from 200 to 299. When res.ok is false, the code throws before touching the body, and the page shows a clear error instead of broken data.</p>
+          <p>The content-type header says what the body holds. For this API it reads application/json, which is why response.json() is the right way to read it. The demo below checks one address that exists and one that does not.</p>
+          <pre className="code">{`const res = await fetch(url);
+const type = res.headers.get("content-type");
+
+// res.ok is true only for statuses 200-299.
+if (!res.ok) {
+  throw new Error("Request failed with status " + res.status);
+}
+
+// Only read the body after the status check passes.
+const data = await res.json();`}</pre>
+          <StatusDemo />
+        </section>
+      </main>
+
+      <footer>
+        <span>Suman Sapkota · Web Programming · Week 14</span>
+        <span className="mono">Data: jsonplaceholder.typicode.com</span>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
