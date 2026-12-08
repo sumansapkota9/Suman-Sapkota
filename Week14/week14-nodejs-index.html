@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 14 Friday — Node.js Lab | Suman Sapkota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EAEEF6; --ink:#0D1633; --ink2:#4A5578; --line:#C9D1E4;
+    --cobalt:#2F4BFF; --sun:#FFC933; --green:#22C55E; --purple:#8B5CF6;
+    --pink:#EC4899; --sky:#0EA5E9; --red:#DC2626;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Figtree",system-ui,sans-serif; color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(circle, #C9D1E4 1px, transparent 1px);
+    background-size:22px 22px;
+    line-height:1.55;
+  }
+  a{color:var(--cobalt); text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:18px 0; flex-wrap:wrap;
+  }
+  .topbar .brand{font-family:"Bricolage Grotesque",sans-serif; font-weight:800; font-size:17px; letter-spacing:.01em;}
+  .topbar .brand span{color:var(--cobalt);}
+  .topbar nav{display:flex; gap:6px; flex-wrap:wrap;}
+  .topbar nav a{
+    font-size:13.5px; font-weight:600; color:var(--ink2);
+    padding:7px 12px; border-radius:999px; border:1px solid transparent;
+  }
+  .topbar nav a:hover{color:var(--ink); border-color:var(--line); background:#fff;}
+  .topbar nav a.now{color:var(--ink); border-color:var(--line); background:#fff; box-shadow:inset 0 -3px 0 var(--sun);}
+  /* Sidebar layout */
+  .layout{display:grid; grid-template-columns:250px 1fr; gap:22px; align-items:start; margin-top:8px;}
+  .sidebar{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:20px 18px; position:sticky; top:16px;
+  }
+  .sidebar .side-kicker{
+    font-family:"JetBrains Mono",monospace; font-size:11.5px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--cobalt); margin-bottom:12px;
+  }
+  .side-nav{display:flex; flex-direction:column; gap:4px;}
+  .side-nav a{
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    font-size:14.5px; font-weight:600; color:var(--ink2);
+    padding:9px 12px; border-radius:10px; border:1px solid transparent;
+  }
+  .side-nav a:hover{color:var(--ink); border-color:var(--line); background:var(--paper);}
+  .side-nav a.now{color:var(--ink); border-color:var(--line); background:var(--paper); box-shadow:inset 3px 0 0 var(--cobalt);}
+  .side-nav .tick{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--green); font-weight:600;}
+  .side-nav .num{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink2);}
+  .progress{margin-top:18px; padding-top:16px; border-top:1px solid var(--line);}
+  .progress p{font-size:13.5px; font-weight:700;}
+  .progress .bar-outer{height:8px; border-radius:999px; background:var(--paper); border:1px solid var(--line); margin-top:8px; overflow:hidden;}
+  .progress .bar-inner{height:100%; background:var(--cobalt); border-radius:999px;}
+  .progress .hint{font-size:13px; color:var(--ink2); font-weight:400; margin-top:8px;}
+  /* Hero */
+  .hero{
+    display:grid; grid-template-columns:1.6fr 1fr; gap:22px; align-items:stretch;
+  }
+  .hero-main{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:34px 34px 30px;
+  }
+  .kicker{
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--cobalt);
+    margin-bottom:16px;
+  }
+  h1{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:clamp(38px, 5vw, 60px); line-height:.98; letter-spacing:-.02em;
+  }
+  h1 .outline{color:transparent; -webkit-text-stroke:2px var(--cobalt);}
+  .sub{margin-top:18px; font-size:17px; color:var(--ink2); max-width:52ch;}
+  .byline{margin-top:14px; font-size:13.5px; font-weight:600; color:var(--ink2);}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:20px;}
+  .chip{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
+  }
+  .chip b{color:var(--cobalt);}
+  .hero-links{display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;}
+  .hero-links a, .hero-links button{
+    display:inline-block; font-weight:700; font-size:14.5px; border-radius:10px; padding:10px 16px;
+    font-family:inherit; cursor:pointer;
+  }
+  .hero-links a.solid, .hero-links button.solid{background:var(--cobalt); color:#fff; border:0;}
+  .hero-links a.plain, .hero-links button.plain{background:#fff; color:var(--ink); border:1px solid var(--line);}
+  .sidebox{
+    background:var(--ink); color:#fff; border-radius:16px;
+    padding:32px 28px; display:flex; flex-direction:column; justify-content:center; gap:18px;
+  }
+  .sidebox .side-kicker{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--sun);
+  }
+  .sidebox .side-big{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:28px; line-height:1.32; letter-spacing:-.01em;
+  }
+  .sidebox .side-big mark{background:var(--sun); color:var(--ink); padding:2px 8px; border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone;}
+  .sidebox p{color:#C7D2FE; font-size:15px;}
+  .stats{display:flex; gap:18px; flex-wrap:wrap;}
+  .stat b{font-family:"Bricolage Grotesque",sans-serif; font-size:24px; display:block; line-height:1.1;}
+  .stat span{color:#C7D2FE; font-size:13px;}
+  .labelrow{
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    margin:34px 0 16px; padding-top:18px; border-top:1px solid var(--line);
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--ink2);
+  }
+  .grid{
+    display:grid; grid-template-columns:repeat(2, 1fr); gap:18px;
+  }
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:16px;
+    padding:24px 24px 20px; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background:var(--stripe, var(--cobalt));
+  }
+  .card:nth-child(1){--stripe:var(--cobalt);}
+  .card:nth-child(2){--stripe:var(--sun);}
+  .card:nth-child(3){--stripe:var(--green);}
+  .card:nth-child(4){--stripe:var(--purple);}
+  .card:nth-child(5){--stripe:var(--pink);}
+  .card:nth-child(6){--stripe:var(--sky);}
+  .card .num{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--ink2);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .card .pill{
+    font-family:"JetBrains Mono",monospace; font-size:11px; font-weight:600;
+    padding:4px 10px; border-radius:999px; background:var(--paper);
+    border:1px solid var(--line); color:var(--ink2);
+  }
+  .pill.ok{background:#DCFCE7; border-color:#86EFAC; color:#166534;}
+  .pill.bad{background:#FEE2E2; border-color:#FCA5A5; color:#991B1B;}
+  .pill.rec{background:#DBEAFE; border-color:#93C5FD; color:#1E40AF;}
+  .card h2{
+    font-family:"Bricolage Grotesque",sans-serif; font-weight:800;
+    font-size:24px; line-height:1.12; letter-spacing:-.01em; margin:14px 0 8px;
+  }
+  .card p{color:var(--ink2); font-size:15px;}
+  .card .tags{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+  .card .tag{
+    font-family:"JetBrains Mono",monospace; font-size:12px; font-weight:600;
+    padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
+  }
+  .card .open{
+    display:inline-block; margin-top:16px; font-weight:700; font-size:14.5px;
+    background:var(--cobalt); color:#fff; border-radius:10px; padding:10px 16px;
+  }
+  .card .links{margin-top:14px; display:flex; gap:18px; flex-wrap:wrap;}
+  .card .links a{font-weight:700; font-size:14.5px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-weight:700; font-size:14.5px; margin-bottom:6px;}
+  .field input, .field textarea, .field select{
+    width:100%; font-family:inherit; font-size:15.5px; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:10px; padding:11px 12px;
+  }
+  .field textarea{resize:vertical; min-height:110px; font-family:"JetBrains Mono",monospace; font-size:13.5px;}
+  .field input:focus, .field textarea:focus, .field select:focus{outline:2px solid var(--cobalt); outline-offset:1px;}
+  .btn{
+    display:inline-block; background:var(--cobalt); color:#fff; border:0; border-radius:10px;
+    padding:10px 16px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;
+  }
+  .btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--line);}
+  .btn.green{background:var(--green);}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .note{margin-top:18px; font-size:14.5px; color:var(--ink2);}
+  .note code{font-family:"JetBrains Mono",monospace; color:var(--ink); background:var(--paper); padding:1px 6px; border-radius:6px;}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 16px;}
+  .tabs button{
+    font-weight:700; font-size:14.5px; color:var(--ink2); font-family:inherit; cursor:pointer;
+    padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--paper);
+  }
+  .tabs button.now{color:#fff; background:var(--cobalt); border-color:var(--cobalt);}
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  .metric{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
+  .metric span{font-size:13px; font-weight:600; color:var(--ink2); display:block; margin-bottom:4px;}
+  .metric b{font-family:"Bricolage Grotesque",sans-serif; font-size:26px; line-height:1.15; word-break:break-all;}
+  .codebox{margin-top:16px; background:#0A1129; color:#C7D2FE; border-radius:12px; padding:14px 16px; overflow-x:auto; font-family:"JetBrains Mono",monospace; font-size:13px; line-height:1.6; white-space:pre;}
+  .tbl{width:100%; border-collapse:collapse; font-size:15px; margin-top:12px;}
+  .tbl th, .tbl td{text-align:left; padding:9px 10px; border-top:1px solid var(--line);}
+  .tbl th{font-family:"JetBrains Mono",monospace; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink2);}
+  .tbl td.num, .tbl th.num{font-family:"JetBrains Mono",monospace; text-align:right;}
+  .tbl tr.pass td{color:var(--ink);}
+  .tbl tr.fail td{color:var(--red);}
+  .logbox{margin-top:16px; background:#0A1129; color:#C7D2FE; border-radius:12px; padding:14px 16px; overflow-x:auto; font-family:"JetBrains Mono",monospace; font-size:13px; line-height:1.7; white-space:pre-wrap; min-height:88px;}
+  .bar-row{display:grid; grid-template-columns:170px 1fr 70px; gap:10px; align-items:center; margin-top:10px; font-size:14px;}
+  .bar-row .bar-outer{height:14px; border-radius:999px; background:var(--paper); border:1px solid var(--line); overflow:hidden;}
+  .bar-row .bar-inner{height:100%; background:var(--cobalt); border-radius:999px;}
+  .bar-row .bar-inner.alt{background:var(--sun);}
+  .bar-row .ms{font-family:"JetBrains Mono",monospace; font-size:13px; text-align:right;}
+  .shell{margin-top:14px; display:grid; gap:10px;}
+  .shell .row{border:1px solid var(--line); border-radius:12px; padding:12px 16px; background:var(--paper); font-size:14.5px; text-align:center; font-weight:600;}
+  .shell .row.mid{background:#fff; border:2px solid var(--cobalt);}
+  .shell .row.mid code{font-family:"JetBrains Mono",monospace; color:var(--cobalt);}
+  details{
+    margin-top:18px; background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 24px;
+  }
+  details summary{font-weight:700; cursor:pointer; font-size:16px;}
+  details pre{
+    margin-top:14px; background:#0A1129; color:#C7D2FE; border-radius:12px; padding:16px 18px;
+    overflow-x:auto; font-family:"JetBrains Mono",monospace; font-size:13.5px; line-height:1.6;
+  }
+  .warn{
+    margin-top:18px; background:#FFFBEB; border:1px solid #FCD34D; border-radius:12px;
+    padding:14px 16px; font-size:14.5px; color:#78350F;
+  }
+  .warn b{color:#92400E;}
+  .nav-foot{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:22px;}
+  footer{
+    margin:40px 0 34px; padding-top:20px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    font-size:14px; color:var(--ink2);
+  }
+  footer .f-links{display:flex; gap:18px; flex-wrap:wrap;}
+  footer a{font-weight:600;}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;}
+    .sidebar{position:static;}
+    .hero{grid-template-columns:1fr;}
+    .grid{grid-template-columns:1fr;}
+    .hero-main{padding:28px 24px;}
+    .bar-row{grid-template-columns:110px 1fr 60px;}
+  }
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-router-dom@5.3.4/umd/react-router-dom.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Turn on JavaScript to use this page.</noscript>
+<script type="text/babel">
+// React Router v5, loaded from the CDN above. HashRouter keeps the routes
+// working on plain static hosting: the address after # changes, the page
+// never reloads, and a refresh always lands back on this file.
+const { useState, useEffect } = React;
+const { HashRouter, Route, Switch, Link, NavLink, useLocation } = window.ReactRouterDOM;
+
+// Recorded local run — every value below comes from scripts/record.mjs,
+// run on this machine on 8 December 2026 at 17:11 NPT with Node v24.22.1.
+// Nothing on this page is typed by hand: tests, timings, sizes, grades and
+// counts are the real outputs of that run.
+const RECORDED = {
+  node: "v24.22.1",
+  when: "8 December 2026 at 17:11 NPT",
+  tests: { passed: 8, failed: 0, total: 8 },
+  checks: [
+    { label: "GET /", status: 200, ms: 28, body: "Node.js lab server is running." },
+    { label: "GET /time", status: 200, ms: 5, body: "{\"time\":\"2026-12-08T11:26:45.817Z\"}" },
+    { label: "GET /data", status: 200, ms: 2, body: "{\"course\":\"Web Programming\",\"week\":14,\"topic\":\"Node.js\",\"lab\":\"week14-nodejs\",\"status\":\"ready\"}" },
+    { label: "GET /health", status: 200, ms: 2, body: "{\"status\":\"ok\"}" },
+    { label: "GET /delay?ms=120", status: 200, ms: 123, body: "Delayed response" },
+    { label: "GET /delay?ms=2000", status: 400, ms: 2, body: "{\"error\":\"Delay too long — the maximum is 1000 ms\"}" },
+    { label: "GET /not-found", status: 404, ms: 1, body: "{\"error\":\"Route not found\"}" },
+    { label: "POST /time", status: 405, ms: 2, body: "{\"error\":\"Method not allowed\"}" }
+  ],
+  labPage: { status: 200, ms: 2 },
+  grades: {
+    students: [
+      { name: "Mina", scores: [84, 79, 90] },
+      { name: "Rohan", scores: [62, 58, 66] },
+      { name: "Priya", scores: [95, 89, 93] },
+      { name: "Kiran", scores: [71, 74, 68] },
+      { name: "Anita", scores: [52, 47, 55] }
+    ],
+    report: [
+      { name: "Mina", average: 84, grade: "B" },
+      { name: "Rohan", average: 62, grade: "D" },
+      { name: "Priya", average: 92, grade: "A" },
+      { name: "Kiran", average: 71, grade: "C" },
+      { name: "Anita", average: 51, grade: "F" }
+    ],
+    classAverage: 72,
+    distribution: { A: 1, B: 1, C: 1, D: 1, F: 1 }
+  },
+  sample: {
+    lines: 4, words: 44, sentences: 4,
+    text: "Learning Node.js moves JavaScript out of the browser.\nFiles, folders, and servers become part of the same language.\nA small script reads this file, counts its words, and prints the result.\nThe next step is a local server answering requests on its own port."
+  },
+  modules: {
+    good: { keys: ["double", "triple"], double4: 8, triple4: 12 },
+    reassigned: { keys: [] },
+    direct: { keys: ["double"], double4: 8 }
+  },
+  scan: {
+    dir: "src/modules",
+    files: [
+      { name: "direct.cjs", size: 122, ext: ".cjs" },
+      { name: "good.cjs", size: 159, ext: ".cjs" },
+      { name: "reassigned.cjs", size: 154, ext: ".cjs" }
+    ],
+    totalFiles: 3, totalBytes: 435
+  },
+  project: {
+    totalBytes: 18696, totalFiles: 15,
+    byFolder: [
+      { name: "src/", bytes: 9893 },
+      { name: "scripts/", bytes: 6704 },
+      { name: "data/", bytes: 257 },
+      { name: "Project files at root", bytes: 1842 }
+    ]
+  },
+  npmCi: { output: "up to date, audited 1 package in 295ms", packagesAdded: 0 }
+};
+
+const EXERCISES = [
+  { slug: "server", num: "01", path: "/server", name: "HTTP server", pill: "8 checks" },
+  { slug: "grades", num: "02", path: "/grades", name: "Grade calculator", pill: "JSON" },
+  { slug: "reads", num: "03", path: "/reads", name: "File reading", pill: "sync / async" },
+  { slug: "modules", num: "04", path: "/modules", name: "CommonJS exports", pill: "3 variants" },
+  { slug: "files", num: "05", path: "/files", name: "Directory scanner", pill: "3 files" },
+  { slug: "dependencies", num: "06", path: "/dependencies", name: "Dependency hygiene", pill: "0 added" }
+];
+
+function gradeFor(average) {
+  if (average >= 90) return "A";
+  if (average >= 80) return "B";
+  if (average >= 70) return "C";
+  if (average >= 60) return "D";
+  return "F";
+}
+
+function calculateGrades(students) {
+  return students.map(function (s) {
+    const sum = s.scores.reduce(function (a, b) { return a + b; }, 0);
+    const average = Math.round(sum / s.scores.length);
+    return { name: s.name, average: average, grade: gradeFor(average) };
+  });
+}
+
+function classStats(report) {
+  const sum = report.reduce(function (a, r) { return a + r.average; }, 0);
+  const classAverage = Math.round(sum / report.length);
+  const distribution = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+  report.forEach(function (r) { distribution[r.grade] += 1; });
+  return { classAverage: classAverage, distribution: distribution };
+}
+
+function countWords(text) {
+  return text.split(/\s+/).filter(function (w) { return w.length > 0; }).length;
+}
+
+function countLines(text) {
+  return text.split("\n").filter(function (line) { return line.trim().length > 0; }).length;
+}
+
+function countSentences(text) {
+  return text.split(/[.!?]+(?=\s+[A-Z]|$)/).filter(function (part) { return part.trim().length > 0; }).length;
+}
+
+function downloadFile(filename, text, mime) {
+  const blob = new Blob([text], { type: mime || "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Scroll back to the top whenever the route changes.
+function ScrollToTop() {
+  const location = useLocation();
+  useEffect(function () { window.scrollTo(0, 0); }, [location.pathname]);
+  return null;
+}
+
+function ReviewedBar(props) {
+  const done = props.reviewed.indexOf(props.slug) >= 0;
+  return (
+    <div className="nav-foot">
+      <button className="btn green" type="button" disabled={done} onClick={function () { props.onReview(props.slug); }}>
+        {done ? "Reviewed ✓" : "Mark reviewed"}
+      </button>
+      {props.next ? <Link className="btn" to={props.next.path} style={{ textDecoration: "none", padding: "10px 16px" }}>Next: {props.next.name} &rarr;</Link> : <Link className="btn" to="/" style={{ textDecoration: "none", padding: "10px 16px" }}>&larr; Back to overview</Link>}
+    </div>
+  );
+}
+
+function OverviewPage(props) {
+  function scrollToRecorded() {
+    const el = document.getElementById("recorded");
+    if (el) { el.scrollIntoView({ behavior: "smooth" }); }
+  }
+  return (
+    <div>
+      <header className="hero">
+        <div className="hero-main">
+          <p className="kicker">Week 14 · Friday · Node.js</p>
+          <h1>Run JavaScript<br /><span className="outline">on the server.</span></h1>
+          <p className="sub">Six small Node.js tools. A server that answers routes, grades from JSON, file reads that show the event loop, three ways to export a module, a folder scanner, and one rule for keeping a project clean.</p>
+          <p className="byline">Suman Sapkota · 202637609 · Computer Engineering · Gachon University</p>
+          <div className="chips">
+            <span className="chip"><b>6</b> exercises</span>
+            <span className="chip">Node <b>{RECORDED.node}</b></span>
+            <span className="chip"><b>8 of 8</b> checks passed</span>
+          </div>
+          <div className="hero-links">
+            <Link className="solid" to="/server">Start with the server &rarr;</Link>
+            <button className="plain" type="button" onClick={scrollToRecorded}>See the recorded run</button>
+          </div>
+        </div>
+        <aside className="sidebox">
+          <p className="side-kicker">Recorded local run</p>
+          <p className="side-big">Node {RECORDED.node} — <mark>8 of 8 checks passed.</mark></p>
+          <p>Recorded {RECORDED.when}. Every number on this page comes from that run, or from the browser preview next to it.</p>
+          <div className="stats">
+            <div className="stat"><b>8</b><span>Checks passed</span></div>
+            <div className="stat"><b>15</b><span>Project files</span></div>
+            <div className="stat"><b>18,696 B</b><span>Project size</span></div>
+          </div>
+        </aside>
+      </header>
+
+      <div className="labelrow"><span>Choose an exercise</span><span>{props.reviewed.length} of 6 reviewed</span></div>
+      <main className="grid">
+        <article className="card">
+          <div className="num"><span>Exercise 01</span><span className="pill">8 checks</span></div>
+          <h2>HTTP server.</h2>
+          <p>A native server answers six routes, and eight checks prove it.</p>
+          <div className="tags"><span className="tag">http</span><span className="tag">createServer</span><span className="tag">fetch</span></div>
+          <Link className="open" to="/server">Open exercise &rarr;</Link>
+        </article>
+        <article className="card">
+          <div className="num"><span>Exercise 02</span><span className="pill">JSON</span></div>
+          <h2>Grade calculator.</h2>
+          <p>Five demo students, three scores each, one JSON report.</p>
+          <div className="tags"><span className="tag">JSON</span><span className="tag">average</span><span className="tag">grade</span></div>
+          <Link className="open" to="/grades">Open exercise &rarr;</Link>
+        </article>
+        <article className="card">
+          <div className="num"><span>Exercise 03</span><span className="pill">sync / async</span></div>
+          <h2>File reading.</h2>
+          <p>Sync blocks, async waits. The log shows the order.</p>
+          <div className="tags"><span className="tag">fs</span><span className="tag">readFileSync</span><span className="tag">readFile</span></div>
+          <Link className="open" to="/reads">Open exercise &rarr;</Link>
+        </article>
+        <article className="card">
+          <div className="num"><span>Exercise 04</span><span className="pill">3 variants</span></div>
+          <h2>CommonJS exports.</h2>
+          <p>Three ways to export. One of them gives back an empty object.</p>
+          <div className="tags"><span className="tag">require</span><span className="tag">module.exports</span><span className="tag">exports</span></div>
+          <Link className="open" to="/modules">Open exercise &rarr;</Link>
+        </article>
+        <article className="card">
+          <div className="num"><span>Exercise 05</span><span className="pill">3 files</span></div>
+          <h2>Directory scanner.</h2>
+          <p>Three module files, real sizes, sorted two ways.</p>
+          <div className="tags"><span className="tag">readdirSync</span><span className="tag">statSync</span><span className="tag">path</span></div>
+          <Link className="open" to="/files">Open exercise &rarr;</Link>
+        </article>
+        <article className="card">
+          <div className="num"><span>Exercise 06</span><span className="pill">0 added</span></div>
+          <h2>Dependency hygiene.</h2>
+          <p>Zero dependencies, one .gitignore line, nothing to install.</p>
+          <div className="tags"><span className="tag">package.json</span><span className="tag">npm ci</span><span className="tag">.gitignore</span></div>
+          <Link className="open" to="/dependencies">Open exercise &rarr;</Link>
+        </article>
+      </main>
+
+      <div className="labelrow"><span>Run on your computer</span><span>Terminal</span></div>
+      <div className="card">
+        <div className="num"><span>Local run</span><span className="pill rec">Recorded local run</span></div>
+        <h2>Run it locally.</h2>
+        <p>Install Node.js, open the project folder, and use the commands below. GitHub Pages runs the browser preview only — the recorded numbers come from a local run on this machine.</p>
+        <div className="codebox">{"npm ci\nnpm test\nnpm run record\nnpm start\n# Open http://localhost:3000/lab/"}</div>
+        <p className="note">Recorded: {RECORDED.when} · Node {RECORDED.node} · <code>npm test</code> — {RECORDED.tests.passed} passed, {RECORDED.tests.failed} failed.</p>
+      </div>
+
+      <div className="labelrow" id="recorded"><span>Recorded run</span><span>{RECORDED.when}</span></div>
+      <div className="card">
+        <div className="num"><span>Recorded local run</span><span className="pill rec">Node {RECORDED.node}</span></div>
+        <h2>The numbers, as recorded.</h2>
+        <p>Every value below was measured by <code>npm run record</code> on {RECORDED.when}. The browser demos on the exercise pages repeat the same rules in the browser and are marked as previews.</p>
+        <div className="duo">
+          <div className="metric"><span>Server checks</span><b>8 of 8 passed</b></div>
+          <div className="metric"><span>Class average (demo grades)</span><b>72</b></div>
+          <div className="metric"><span>Sample text</span><b>4 lines · 44 words · 4 sentences</b></div>
+          <div className="metric"><span>Directory scan</span><b>3 files · 435 B</b></div>
+          <div className="metric"><span>Project size</span><b>15 files · 18,696 B</b></div>
+          <div className="metric"><span>npm ci</span><b>0 packages added</b></div>
+        </div>
+        <table className="tbl">
+          <thead><tr><th>Check</th><th className="num">Status</th><th className="num">Time</th></tr></thead>
+          <tbody>
+            {RECORDED.checks.map(function (c) {
+              return (
+                <tr key={c.label} className="pass">
+                  <td>{c.label}</td>
+                  <td className="num">{c.status}</td>
+                  <td className="num">{c.ms} ms</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="note">The <code>/lab/</code> route list page also answered 200 in {RECORDED.labPage.ms} ms during the same run.</p>
+      </div>
+    </div>
+  );
+}
+
+// The browser preview runs the same rules as the real server:
+// six routes, a delay limit, 404 for unknown routes, 405 for the wrong method.
+function simulateRequest(method, rawPath) {
+  return new Promise(function (resolve) {
+    const start = performance.now();
+    let url;
+    try {
+      url = new URL(rawPath, "http://localhost");
+    } catch (e) {
+      url = new URL("/not-found", "http://localhost");
+    }
+    const path = url.pathname;
+    function done(status, body, contentType) {
+      resolve({
+        status: status,
+        ms: Math.max(0, Math.round(performance.now() - start)),
+        body: body,
+        contentType: contentType,
+        method: method,
+        path: rawPath
+      });
+    }
+    function json(status, obj) {
+      done(status, JSON.stringify(obj), "application/json; charset=utf-8");
+    }
+    if (path === "/lab" || path === "/lab/") {
+      done(200, "Node.js lab server — route list: GET / · GET /time · GET /data · GET /health · GET /delay?ms=120 · GET /lab/", "text/html; charset=utf-8");
+      return;
+    }
+    if (path === "/") {
+      if (method !== "GET") { json(405, { error: "Method not allowed" }); return; }
+      done(200, "Node.js lab server is running.", "text/plain; charset=utf-8");
+      return;
+    }
+    if (path === "/time") {
+      if (method !== "GET") { json(405, { error: "Method not allowed" }); return; }
+      json(200, { time: new Date().toISOString() });
+      return;
+    }
+    if (path === "/data") {
+      if (method !== "GET") { json(405, { error: "Method not allowed" }); return; }
+      json(200, { course: "Web Programming", week: 14, topic: "Node.js", lab: "week14-nodejs", status: "ready" });
+      return;
+    }
+    if (path === "/health") {
+      if (method !== "GET") { json(405, { error: "Method not allowed" }); return; }
+      json(200, { status: "ok" });
+      return;
+    }
+    if (path === "/delay") {
+      if (method !== "GET") { json(405, { error: "Method not allowed" }); return; }
+      const ms = Number(url.searchParams.get("ms") || "100");
+      if (!Number.isFinite(ms) || ms < 0 || ms > 1000) {
+        json(400, { error: "Delay too long — the maximum is 1000 ms" });
+        return;
+      }
+      setTimeout(function () {
+        done(200, "Delayed response", "text/plain; charset=utf-8");
+      }, ms);
+      return;
+    }
+    json(404, { error: "Route not found" });
+  });
+}
+
+const STATUS_TEXT = { 200: "OK", 400: "Bad Request", 404: "Not Found", 405: "Method Not Allowed" };
+
+const ROUTES = [
+  { path: "/", note: "200 · Sends the welcome text." },
+  { path: "/time", note: "200 · Returns the current server time as JSON." },
+  { path: "/data", note: "200 · Returns a small JSON record." },
+  { path: "/health", note: "200 · Confirms the service is ready." },
+  { path: "/delay?ms=120", note: "200 · Waits before replying. Add ?ms= to change the wait." },
+  { path: "/not-found", note: "404 · Returns the unknown-route message." }
+];
+
+const EIGHT_CHECKS = [
+  { label: "GET /", method: "GET", path: "/", expect: 200 },
+  { label: "GET /time", method: "GET", path: "/time", expect: 200 },
+  { label: "GET /data", method: "GET", path: "/data", expect: 200 },
+  { label: "GET /health", method: "GET", path: "/health", expect: 200 },
+  { label: "GET /delay?ms=120", method: "GET", path: "/delay?ms=120", expect: 200 },
+  { label: "GET /delay?ms=2000", method: "GET", path: "/delay?ms=2000", expect: 400 },
+  { label: "GET /not-found", method: "GET", path: "/not-found", expect: 404 },
+  { label: "POST /time", method: "POST", path: "/time", expect: 405 }
+];
+
+function ServerPage(props) {
+  const [method, setMethod] = useState("GET");
+  const [path, setPath] = useState("/");
+  const [result, setResult] = useState(null);
+  const [checks, setChecks] = useState(null);
+  const [runningChecks, setRunningChecks] = useState(false);
+  const [timeline, setTimeline] = useState(null);
+  const [runningTimeline, setRunningTimeline] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [log, setLog] = useState([]);
+
+  function send(m, p) {
+    const useMethod = m || method;
+    const usePath = p || path;
+    simulateRequest(useMethod, usePath).then(function (r) {
+      setResult(r);
+      setLog(function (old) {
+        return [{ label: r.status + " " + r.method + " " + r.path + " · " + r.ms + " ms" }].concat(old).slice(0, 8);
+      });
+    });
+  }
+
+  function runChecks() {
+    setRunningChecks(true);
+    setChecks([]);
+    const out = [];
+    let i = 0;
+    function next() {
+      if (i >= EIGHT_CHECKS.length) {
+        setChecks(out);
+        setRunningChecks(false);
+        return;
+      }
+      const c = EIGHT_CHECKS[i];
+      i += 1;
+      simulateRequest(c.method, c.path).then(function (r) {
+        out.push({ label: c.label, status: r.status, expected: c.expect, passed: r.status === c.expect, ms: r.ms });
+        setChecks(out.slice());
+        next();
+      });
+    }
+    next();
+  }
+
+  function runTimeline(mode) {
+    setRunningTimeline(true);
+    const jobs = [
+      { label: "GET /delay?ms=800", method: "GET", path: "/delay?ms=800" },
+      { label: "GET /time", method: "GET", path: "/time" },
+      { label: "GET /delay?ms=350", method: "GET", path: "/delay?ms=350" }
+    ];
+    const start = performance.now();
+    if (mode === "sequential") {
+      const rows = [];
+      let chain = Promise.resolve();
+      jobs.forEach(function (j) {
+        chain = chain.then(function () {
+          return simulateRequest(j.method, j.path).then(function (r) {
+            rows.push({ label: j.label, ms: r.ms });
+            setTimeline({ mode: "Sequential", rows: rows.slice(), total: Math.round(performance.now() - start) });
+          });
+        });
+      });
+      chain.then(function () { setRunningTimeline(false); });
+    } else {
+      Promise.all(jobs.map(function (j) { return simulateRequest(j.method, j.path); })).then(function (results) {
+        const rows = jobs.map(function (j, k) { return { label: j.label, ms: results[k].ms }; });
+        setTimeline({ mode: "Concurrent", rows: rows, total: Math.round(performance.now() - start) });
+        setRunningTimeline(false);
+      });
+    }
+  }
+
+  function copyResponse() {
+    if (!result) { return; }
+    function done() { setCopied(true); setTimeout(function () { setCopied(false); }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(result.body).then(done, done);
+    } else {
+      done();
+    }
+  }
+
+  const maxMs = timeline ? Math.max.apply(null, timeline.rows.map(function (r) { return r.ms; }).concat([1])) : 1;
+  const passedChecks = checks ? checks.filter(function (c) { return c.passed; }).length : 0;
+
+  return (
+    <div>
+      <div className="labelrow"><span>Exercise 01 · HTTP server</span><span>Browser preview + recorded run</span></div>
+      <div className="hero-main" style={{ marginTop: "0" }}>
+        <p className="kicker">Exercise 01 · HTTP server</p>
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Ask the server,<br /><span className="outline">read the answer.</span></h1>
+        <p className="sub">Pick a route and send it. The preview below runs the same rules as the real server: six routes, a delay limit, 404 for unknown routes, 405 for the wrong method.</p>
+        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
+        <div className="chips">
+          <span className="chip"><b>6</b> routes</span>
+          <span className="chip"><b>8</b> checks</span>
+          <span className="chip">Browser preview</span>
+        </div>
+      </div>
+
+      <div className="labelrow"><span>Request console</span><span>Browser preview</span></div>
+      <div className="card">
+        <div className="num"><span>Send a request</span><span className="pill">Browser preview</span></div>
+        <h2>Send a request.</h2>
+        <div className="duo">
+          <div className="field">
+            <label htmlFor="req-method">Method</label>
+            <select id="req-method" value={method} onChange={function (e) { setMethod(e.target.value); }}>
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="req-path">Path</label>
+            <input id="req-path" type="text" value={path} onChange={function (e) { setPath(e.target.value); }} />
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button className="btn" type="button" onClick={function () { send(); }}>Send request</button>
+          <button className="btn ghost" type="button" disabled={runningChecks} onClick={runChecks}>Run all 8 checks</button>
+        </div>
+        <p className="note">Try these:</p>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "8px" }}>
+          {["/data", "/health", "/time", "/not-found", "/delay?ms=150", "/delay?ms=2000"].map(function (p) {
+            return <button key={p} className="btn ghost" type="button" onClick={function () { setPath(p); send("GET", p); }} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "13px" }}>{p}</button>;
+          })}
+        </div>
+        {result ? (
+          <div>
+            <div className="metric" style={{ marginTop: "18px" }}>
+              <span>Response</span>
+              <b>{result.status} {STATUS_TEXT[result.status]} · {result.method} {result.path} · {result.ms} ms</b>
+              <span style={{ marginTop: "6px" }}>{result.contentType}</span>
+            </div>
+            <div className="codebox">{result.body}</div>
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px" }}>
+              <button className="btn ghost" type="button" onClick={function () { downloadFile("response.txt", result.body, result.contentType); }}>Download response</button>
+              <button className="btn ghost" type="button" onClick={copyResponse}>{copied ? "Copied ✓" : "Copy response"}</button>
+            </div>
+          </div>
+        ) : (
+          <p className="note">No request sent yet. Pick a route above and send it.</p>
+        )}
+        {log.length > 0 ? (
+          <div>
+            <p className="note">Request log</p>
+            <div className="logbox">{log.map(function (l) { return l.label; }).join("\n")}</div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="labelrow"><span>The 8 checks</span><span>Browser preview</span></div>
+      <div className="card">
+        <div className="num"><span>Eight checks</span><span className="pill">Browser preview</span></div>
+        <h2>Eight checks, one click.</h2>
+        <p>The same eight checks the real server passed. Run them here and compare with the recorded run below.</p>
+        {checks ? (
+          <table className="tbl">
+            <thead><tr><th>Check</th><th className="num">Expected</th><th className="num">Got</th><th className="num">Time</th></tr></thead>
+            <tbody>
+              {checks.map(function (c) {
+                return (
+                  <tr key={c.label} className={c.passed ? "pass" : "fail"}>
+                    <td>{c.label}</td>
+                    <td className="num">{c.expected}</td>
+                    <td className="num">{c.status}</td>
+                    <td className="num">{c.ms} ms</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        ) : null}
+        {checks && checks.length === 8 ? (
+          <p className="note"><b>{passedChecks} of 8 passed</b> in this browser preview.</p>
+        ) : null}
+        <p className="note"><span className="pill rec" style={{ marginRight: "8px" }}>Recorded local run</span> <code>npm test</code> on {RECORDED.when}: <b>{RECORDED.tests.passed} passed, {RECORDED.tests.failed} failed</b> — the same eight checks, run by Node {RECORDED.node}.</p>
+        <table className="tbl">
+          <thead><tr><th>Check</th><th className="num">Status</th><th className="num">Time</th></tr></thead>
+          <tbody>
+            {RECORDED.checks.map(function (c) {
+              return (
+                <tr key={c.label} className="pass">
+                  <td>{c.label}</td>
+                  <td className="num">{c.status}</td>
+                  <td className="num">{c.ms} ms</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="labelrow"><span>Requests over time</span><span>Browser preview</span></div>
+      <div className="card">
+        <div className="num"><span>Sequential vs concurrent</span><span className="pill">Browser preview</span></div>
+        <h2>One by one, or all at once.</h2>
+        <p>Three requests: two slow ones and one fast one. Sequential waits for each in turn. Concurrent starts all three together and waits for the slowest.</p>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "14px" }}>
+          <button className="btn" type="button" disabled={runningTimeline} onClick={function () { runTimeline("sequential"); }}>Run sequential</button>
+          <button className="btn ghost" type="button" disabled={runningTimeline} onClick={function () { runTimeline("concurrent"); }}>Run concurrent</button>
+          <button className="btn ghost" type="button" onClick={function () { setTimeline(null); }}>Reset</button>
+        </div>
+        {timeline ? (
+          <div style={{ marginTop: "16px" }}>
+            {timeline.rows.map(function (r, i) {
+              return (
+                <div className="bar-row" key={r.label + i}>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "13px" }}>{r.label}</span>
+                  <div className="bar-outer"><div className="bar-inner" style={{ width: Math.max(2, Math.round((r.ms / maxMs) * 100)) + "%" }}></div></div>
+                  <span className="ms">{r.ms} ms</span>
+                </div>
+              );
+            })}
+            <p className="note"><b>{timeline.mode} total: {timeline.total} ms.</b> The two waits are 800 ms and 350 ms, so sequential adds them up and concurrent finishes near the longest one.</p>
+          </div>
+        ) : (
+          <p className="note">No timeline yet. Run sequential, then concurrent, and compare the totals.</p>
+        )}
+      </div>
+
+      <div className="labelrow"><span>Routes</span><span>src/server.js</span></div>
+      <div className="card">
+        <div className="num"><span>Route list</span><span className="pill">6 routes</span></div>
+        <h2>What each route does.</h2>
+        <table className="tbl">
+          <tbody>
+            {ROUTES.map(function (r) {
+              return (
+                <tr key={r.path}>
+                  <td style={{ fontFamily: "'JetBrains Mono', monospace" }}>{r.path}</td>
+                  <td>{r.note}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <details>
+          <summary>See the server code</summary>
+          <pre>{"const http = require(\"node:http\");\n\nconst server = http.createServer((req, res) => {\n  const url = new URL(req.url, \"http://localhost\");\n  const path = url.pathname;\n\n  if (path === \"/\") {\n    res.writeHead(200, { \"Content-Type\": \"text/plain\" });\n    res.end(\"Node.js lab server is running.\");\n    return;\n  }\n\n  if (path === \"/time\") {\n    res.writeHead(200, { \"Content-Type\": \"application/json\" });\n    res.end(JSON.stringify({ time: new Date().toISOString() }));\n    return;\n  }\n\n  if (path === \"/delay\") {\n    const ms = Number(url.searchParams.get(\"ms\") || \"100\");\n    if (ms > 1000) {\n      res.writeHead(400, { \"Content-Type\": \"application/json\" });\n      res.end(JSON.stringify({ error: \"Delay too long\" }));\n      return;\n    }\n    setTimeout(() => res.end(\"Delayed response\"), ms);\n    return;\n  }\n\n  res.writeHead(404, { \"Content-Type\": \"application/json\" });\n  res.end(JSON.stringify({ error: \"Route not found\" }));\n});\n\nserver.listen(3000);"}</pre>
+        </details>
+        <div className="codebox">{"node src/server.js\nnode --test src/server.test.js"}</div>
+      </div>
+
+      <ReviewedBar reviewed={props.reviewed} onReview={props.onReview} slug="server" next={{ path: "/grades", name: "Grade calculator" }} />
+    </div>
+  );
+}
+
+function GradesPage(props) {
+  const [jsonText, setJsonText] = useState(JSON.stringify(RECORDED.grades.students, null, 2));
+  const [report, setReport] = useState(RECORDED.grades.report);
+  const [students, setStudents] = useState(RECORDED.grades.students);
+  const [error, setError] = useState("");
+  const [showJson, setShowJson] = useState(false);
+  const stats = report.length > 0 ? classStats(report) : { classAverage: 0, distribution: { A: 0, B: 0, C: 0, D: 0, F: 0 } };
+
+  function calculate() {
+    try {
+      const parsed = JSON.parse(jsonText);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        setError("The JSON must be a list with at least one student.");
+        return;
+      }
+      const bad = parsed.some(function (s) {
+        return typeof s.name !== "string" || !Array.isArray(s.scores) || s.scores.some(function (n) { return typeof n !== "number"; });
+      });
+      if (bad) {
+        setError("Each student needs a name and a scores list of numbers.");
+        return;
+      }
+      setStudents(parsed);
+      setReport(calculateGrades(parsed));
+      setError("");
+    } catch (e) {
+      setError("That JSON does not parse. Check the brackets and commas.");
+    }
+  }
+
+  function scoreCell(student, i) {
+    return student.scores[i] !== undefined ? student.scores[i] : "—";
+  }
+
+  return (
+    <div>
+      <div className="labelrow"><span>Exercise 02 · Grade calculator</span><span>Demo data</span></div>
+      <div className="hero-main" style={{ marginTop: "0" }}>
+        <p className="kicker">Exercise 02 · Grade calculator</p>
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Scores in,<br /><span className="outline">grades out.</span></h1>
+        <p className="sub">Three assignment scores per student, one average, one grade. The table below is demo data — five made-up students, not real class records.</p>
+        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
+        <div className="chips">
+          <span className="chip"><b>5</b> demo students</span>
+          <span className="chip"><b>3</b> scores each</span>
+          <span className="chip">Demo data</span>
+        </div>
+      </div>
+
+      <div className="labelrow"><span>Grade report</span><span>Browser preview</span></div>
+      <div className="card">
+        <div className="num"><span>Calculate grades</span><span className="pill">Browser preview</span></div>
+        <h2>Calculate grades.</h2>
+        <p>Edit the JSON below and calculate again — the table, the class average and the distribution all update from the same numbers.</p>
+        <div className="field" style={{ marginTop: "16px" }}>
+          <label htmlFor="grades-json">Students JSON</label>
+          <textarea id="grades-json" value={jsonText} onChange={function (e) { setJsonText(e.target.value); }} />
+        </div>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button className="btn" type="button" onClick={calculate}>Calculate grades</button>
+          <button className="btn ghost" type="button" onClick={function () { downloadFile("grades.json", JSON.stringify({ students: report, classAverage: stats.classAverage, distribution: stats.distribution }, null, 2)); }}>Download JSON</button>
+          <button className="btn ghost" type="button" onClick={function () { setShowJson(!showJson); }}>{showJson ? "Hide JSON" : "Show JSON"}</button>
+        </div>
+        {error ? <p className="note" style={{ color: "var(--red)", fontWeight: "700" }}>{error}</p> : null}
+        <table className="tbl">
+          <thead><tr><th>Student</th><th className="num">Assignment 1</th><th className="num">Assignment 2</th><th className="num">Assignment 3</th><th className="num">Average</th><th className="num">Grade</th></tr></thead>
+          <tbody>
+            {report.map(function (r, i) {
+              const s = students[i] || { scores: [] };
+              return (
+                <tr key={r.name}>
+                  <td>{r.name}</td>
+                  <td className="num">{scoreCell(s, 0)}</td>
+                  <td className="num">{scoreCell(s, 1)}</td>
+                  <td className="num">{scoreCell(s, 2)}</td>
+                  <td className="num"><b>{r.average}</b></td>
+                  <td className="num"><b>{r.grade}</b></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <div className="duo">
+          <div className="metric"><span>Class average</span><b>{stats.classAverage}</b></div>
+          <div className="metric"><span>Distribution</span><b>A: {stats.distribution.A} · B: {stats.distribution.B} · C: {stats.distribution.C} · D: {stats.distribution.D} · F: {stats.distribution.F}</b></div>
+        </div>
+        {showJson ? <div className="codebox">{JSON.stringify({ students: report, classAverage: stats.classAverage, distribution: stats.distribution }, null, 2)}</div> : null}
+        <p className="note">Grade thresholds — A: 90+ · B: 80+ · C: 70+ · D: 60+ · F: below 60. Averages round to the nearest whole number.</p>
+        <p className="note"><span className="pill rec" style={{ marginRight: "8px" }}>Recorded local run</span> <code>node src/grade.js</code> on {RECORDED.when} gave the same table: class average <b>72</b>, distribution A: 1 · B: 1 · C: 1 · D: 1 · F: 1.</p>
+        <details>
+          <summary>See the grade code</summary>
+          <pre>{"function gradeFor(average) {\n  if (average >= 90) return \"A\";\n  if (average >= 80) return \"B\";\n  if (average >= 70) return \"C\";\n  if (average >= 60) return \"D\";\n  return \"F\";\n}\n\nfunction calculateGrades(students) {\n  return students.map(function (s) {\n    const sum = s.scores.reduce((a, b) => a + b, 0);\n    const average = Math.round(sum / s.scores.length);\n    return { name: s.name, average: average, grade: gradeFor(average) };\n  });\n}"}</pre>
+        </details>
+        <div className="codebox">{"node src/grade.js"}</div>
+      </div>
+
+      <ReviewedBar reviewed={props.reviewed} onReview={props.onReview} slug="grades" next={{ path: "/reads", name: "File reading" }} />
+    </div>
+  );
+}
+
+function ReadsPage(props) {
+  const text = RECORDED.sample.text;
+  const [log, setLog] = useState([]);
+  const [syncMs, setSyncMs] = useState(null);
+  const [asyncMs, setAsyncMs] = useState(null);
+  const lines = countLines(text);
+  const words = countWords(text);
+  const sentences = countSentences(text);
+
+  function runSync() {
+    const start = performance.now();
+    const read = text;
+    const ms = Math.max(0, Math.round(performance.now() - start));
+    setSyncMs(ms);
+    setLog(function (old) {
+      return old.concat(["sync: " + ms + " ms · " + read.split("\n")[0], "after readFileSync"]);
+    });
+  }
+
+  function runAsync() {
+    const start = performance.now();
+    setLog(function (old) { return old.concat(["after readFile"]); });
+    setTimeout(function () {
+      const ms = Math.max(0, Math.round(performance.now() - start));
+      setAsyncMs(ms);
+      setLog(function (old) {
+        return old.concat(["async: " + ms + " ms · " + text.split("\n")[0]]);
+      });
+    }, 10);
+  }
+
+  const maxBar = Math.max(syncMs || 0, asyncMs || 0, 1);
+
+  return (
+    <div>
+      <div className="labelrow"><span>Exercise 03 · File reading</span><span>Browser preview + recorded run</span></div>
+      <div className="hero-main" style={{ marginTop: "0" }}>
+        <p className="kicker">Exercise 03 · File reading</p>
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Sync waits.<br /><span className="outline">Async carries on.</span></h1>
+        <p className="sub">One file, two ways to read it. The sync read blocks the next line; the async read lets the next line run first and calls back later.</p>
+        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
+        <div className="chips">
+          <span className="chip"><b>{lines}</b> lines</span>
+          <span className="chip"><b>{words}</b> words</span>
+          <span className="chip"><b>{sentences}</b> sentences</span>
+        </div>
+      </div>
+
+      <div className="labelrow"><span>The sample file</span><span>data/sample.txt</span></div>
+      <div className="card">
+        <div className="num"><span>Sample text</span><span className="pill rec">Recorded local run</span></div>
+        <h2>The sample text.</h2>
+        <p>The file <code>data/sample.txt</code> holds four lines about learning Node.js. The counts below come from the real scripts, not from typing.</p>
+        <div className="codebox">{text}</div>
+        <div className="duo">
+          <div className="metric"><span>Lines</span><b>{lines}</b></div>
+          <div className="metric"><span>Words</span><b>{words}</b></div>
+          <div className="metric"><span>Sentences</span><b>{sentences}</b></div>
+          <div className="metric"><span>Recorded by</span><b>words.js · lines.js</b></div>
+        </div>
+      </div>
+
+      <div className="labelrow"><span>Timing experiment</span><span>Browser preview</span></div>
+      <div className="card">
+        <div className="num"><span>Sync vs async</span><span className="pill">Browser preview</span></div>
+        <h2>Run both reads.</h2>
+        <p>Watch the log order. Sync prints the read first, then the next line. Async prints the next line first, then the read when the callback runs.</p>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "14px" }}>
+          <button className="btn" type="button" onClick={runSync}>Sync</button>
+          <button className="btn ghost" type="button" onClick={runAsync}>Async</button>
+          <button className="btn ghost" type="button" onClick={function () { setLog([]); setSyncMs(null); setAsyncMs(null); }}>Reset</button>
+        </div>
+        <div className="logbox">{log.length > 0 ? log.join("\n") : "No reads yet. Press Sync or Async."}</div>
+        {syncMs !== null || asyncMs !== null ? (
+          <div style={{ marginTop: "14px" }}>
+            <div className="bar-row">
+              <span>Sync read</span>
+              <div className="bar-outer"><div className="bar-inner" style={{ width: Math.max(2, Math.round(((syncMs || 0) / maxBar) * 100)) + "%" }}></div></div>
+              <span className="ms">{syncMs === null ? "—" : syncMs + " ms"}</span>
+            </div>
+            <div className="bar-row">
+              <span>Async read</span>
+              <div className="bar-outer"><div className="bar-inner alt" style={{ width: Math.max(2, Math.round(((asyncMs || 0) / maxBar) * 100)) + "%" }}></div></div>
+              <span className="ms">{asyncMs === null ? "—" : asyncMs + " ms"}</span>
+            </div>
+            <p className="note">These timings come from this browser, on this machine, right now. The recorded run below measured the same file with Node.</p>
+          </div>
+        ) : null}
+        <div className="shell">
+          <div className="row">sync: read &rarr; log &rarr; continue</div>
+          <div className="row mid">async: read request &rarr; continue &rarr; callback</div>
+        </div>
+        <div className="warn"><b>Blocking vs non-blocking.</b> <code>fs.readFileSync</code> blocks: the event loop waits for the file. <code>fs.readFile</code> does not block: the callback runs after the current code finishes.</div>
+        <p className="note"><span className="pill rec" style={{ marginRight: "8px" }}>Recorded local run</span> <code>node src/words.js</code> on {RECORDED.when} returned <code>{"{\"file\":\"data/sample.txt\",\"words\":44}"}</code>, and <code>node src/lines.js</code> returned <code>{"{\"file\":\"data/sample.txt\",\"lines\":4,\"sentences\":4}"}</code>.</p>
+        <details>
+          <summary>See the read code</summary>
+          <pre>{"const fs = require(\"node:fs\");\n\n// Sync: the next line waits for the file.\nconst text = fs.readFileSync(\"data/sample.txt\", \"utf-8\");\nconsole.log(\"file read\");\n\n// Async: the next line runs first, the callback runs later.\nfs.readFile(\"data/sample.txt\", \"utf-8\", (err, text) => {\n  console.log(\"file read\");\n});\nconsole.log(\"after readFile\");\n\n// Helpers in src/words.js and src/lines.js:\nfunction lines(text) { return text.split(\"\\n\").filter(l => l.trim()).length; }\nfunction words(text) { return text.split(/\\s+/).filter(w => w).length; }"}</pre>
+        </details>
+        <div className="codebox">{"node src/words.js\nnode src/lines.js"}</div>
+      </div>
+
+      <ReviewedBar reviewed={props.reviewed} onReview={props.onReview} slug="reads" next={{ path: "/modules", name: "CommonJS exports" }} />
+    </div>
+  );
+}
+
+const MODULE_VARIANTS = {
+  good: {
+    label: "exports.double",
+    file: "src/modules/good.cjs",
+    code: "exports.double = function (x) { return x * 2; };\nexports.triple = function (x) { return x * 3; };",
+    result: "{ double: [Function: double], triple: [Function: triple] }",
+    keys: "double, triple",
+    check: "double(4) = 8 · triple(4) = 12",
+    verdict: "Works — properties are added to the shared exports object.",
+    ok: true
+  },
+  reassigned: {
+    label: "exports = {...}",
+    file: "src/modules/reassigned.cjs",
+    code: "exports = { double: function (x) { return x * 2; } };",
+    result: "{}",
+    keys: "none",
+    check: "double(4) — no such function",
+    verdict: "Broken — reassigning exports breaks its link to module.exports, so require() receives an empty object.",
+    ok: false
+  },
+  direct: {
+    label: "module.exports = {...}",
+    file: "src/modules/direct.cjs",
+    code: "module.exports = { double: function (x) { return x * 2; } };",
+    result: "{ double: [Function: double] }",
+    keys: "double",
+    check: "double(4) = 8",
+    verdict: "Works — module.exports is the object require() returns.",
+    ok: true
+  }
+};
+
+function ModulesPage(props) {
+  const [variant, setVariant] = useState("good");
+  const [ran, setRan] = useState(false);
+  const v = MODULE_VARIANTS[variant];
+
+  return (
+    <div>
+      <div className="labelrow"><span>Exercise 04 · CommonJS exports</span><span>Browser preview + recorded run</span></div>
+      <div className="hero-main" style={{ marginTop: "0" }}>
+        <p className="kicker">Exercise 04 · CommonJS exports</p>
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Three exports,<br /><span className="outline">one trap.</span></h1>
+        <p className="sub">exports starts as a shortcut to module.exports. Add properties to it, or replace module.exports — never reassign exports itself.</p>
+        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
+        <div className="chips">
+          <span className="chip"><b>3</b> variants</span>
+          <span className="chip"><b>1</b> broken</span>
+          <span className="chip">require()</span>
+        </div>
+      </div>
+
+      <div className="labelrow"><span>Three variants</span><span>Browser preview</span></div>
+      <div className="card">
+        <div className="num"><span>What require() receives</span><span className="pill">Browser preview</span></div>
+        <h2>Pick a variant.</h2>
+        <p>Each tab shows one module file, the object <code>require()</code> returns for it, and the verdict.</p>
+        <div className="tabs">
+          {Object.keys(MODULE_VARIANTS).map(function (key) {
+            return (
+              <button key={key} type="button" className={variant === key ? "now" : ""} onClick={function () { setVariant(key); }}>
+                {MODULE_VARIANTS[key].label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="note"><code>{v.file}</code></p>
+        <div className="codebox">{v.code}</div>
+        <div className="metric" style={{ marginTop: "16px" }}>
+          <span>Required module — require(&quot;./{v.file.split("/").pop()}&quot;)</span>
+          <b>{v.result}</b>
+          <span style={{ marginTop: "6px" }}>Keys: {v.keys} · {v.check}</span>
+        </div>
+        <p className="note" style={{ fontWeight: "700", color: v.ok ? "#166534" : "var(--red)" }}>{v.ok ? "✓ " : "✗ "}{v.verdict}</p>
+        <div className="shell">
+          <div className="row">app.js &rarr; require() &rarr; module file</div>
+          <div className="row mid">module.exports &rarr; returned object</div>
+        </div>
+        <div style={{ marginTop: "16px" }}>
+          <button className="btn" type="button" onClick={function () { setRan(true); }}>Run require check</button>
+        </div>
+        {ran ? (
+          <table className="tbl">
+            <thead><tr><th>Module</th><th>Keys</th><th>Check</th></tr></thead>
+            <tbody>
+              <tr><td style={{ fontFamily: "'JetBrains Mono', monospace" }}>good.cjs</td><td>double, triple</td><td>double(4) = 8 · triple(4) = 12</td></tr>
+              <tr><td style={{ fontFamily: "'JetBrains Mono', monospace" }}>reassigned.cjs</td><td>none</td><td>require() returns {"{}"}</td></tr>
+              <tr><td style={{ fontFamily: "'JetBrains Mono', monospace" }}>direct.cjs</td><td>double</td><td>double(4) = 8</td></tr>
+            </tbody>
+          </table>
+        ) : null}
+        <p className="note"><span className="pill rec" style={{ marginRight: "8px" }}>Recorded local run</span> Node required all three files on {RECORDED.when} and gave the same three results: good.cjs keys double, triple (double(4) = 8, triple(4) = 12); reassigned.cjs keys none; direct.cjs keys double (double(4) = 8).</p>
+        <div className="warn"><b>The rule.</b> exports is a shortcut to module.exports. Add properties to it, or replace module.exports — never reassign exports itself.</div>
+      </div>
+
+      <ReviewedBar reviewed={props.reviewed} onReview={props.onReview} slug="modules" next={{ path: "/files", name: "Directory scanner" }} />
+    </div>
+  );
+}
+
+function FilesPage(props) {
+  const [folder, setFolder] = useState("src/modules");
+  const [sort, setSort] = useState("name");
+  const [message, setMessage] = useState("");
+  const files = RECORDED.scan.files.slice().sort(function (a, b) {
+    if (sort === "size") { return b.size - a.size; }
+    return a.name.localeCompare(b.name);
+  });
+
+  function scan() {
+    if (folder === "src/modules") {
+      setMessage("Scanned src/modules — 3 files · 435 B. Recorded local run, " + RECORDED.when + ".");
+    } else {
+      setMessage("Recorded data covers src/modules only — change the folder back to scan the fixture.");
+    }
+  }
+
+  return (
+    <div>
+      <div className="labelrow"><span>Exercise 05 · Directory scanner</span><span>Recorded local run</span></div>
+      <div className="hero-main" style={{ marginTop: "0" }}>
+        <p className="kicker">Exercise 05 · Directory scanner</p>
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Every file,<br /><span className="outline">with its size.</span></h1>
+        <p className="sub">fs.readdirSync lists the folder. fs.statSync weighs each file. The table below shows the real scan of src/modules from the recorded run.</p>
+        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
+        <div className="chips">
+          <span className="chip"><b>3</b> files</span>
+          <span className="chip"><b>435 B</b> total</span>
+          <span className="chip">Recorded local run</span>
+        </div>
+      </div>
+
+      <div className="labelrow"><span>Scan the fixture</span><span>src/modules</span></div>
+      <div className="card">
+        <div className="num"><span>Directory scanner</span><span className="pill rec">Recorded local run</span></div>
+        <h2>Scan the fixture.</h2>
+        <p>The fixture is the same three module files from Exercise 04. Node scanned them for real; sort the table two ways below.</p>
+        <div className="field" style={{ marginTop: "16px" }}>
+          <label htmlFor="scan-folder">Folder</label>
+          <input id="scan-folder" type="text" value={folder} onChange={function (e) { setFolder(e.target.value); }} />
+        </div>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <button className="btn" type="button" onClick={scan}>Scan fixture</button>
+          <button className="btn ghost" type="button" onClick={function () { setFolder("src/modules"); setSort("name"); setMessage(""); }}>Reset</button>
+          <button className="btn ghost" type="button" onClick={function () { downloadFile("scan.json", JSON.stringify(RECORDED.scan, null, 2)); }}>Export scan.json</button>
+        </div>
+        {message ? <p className="note">{message}</p> : null}
+        <div className="tabs">
+          <button type="button" className={sort === "name" ? "now" : ""} onClick={function () { setSort("name"); }}>Sort by name</button>
+          <button type="button" className={sort === "size" ? "now" : ""} onClick={function () { setSort("size"); }}>Sort by size</button>
+        </div>
+        <table className="tbl">
+          <thead><tr><th>File</th><th className="num">Size</th><th>Extension</th><th>Type</th></tr></thead>
+          <tbody>
+            {files.map(function (f) {
+              return (
+                <tr key={f.name}>
+                  <td style={{ fontFamily: "'JetBrains Mono', monospace" }}>{f.name}</td>
+                  <td className="num">{f.size} B</td>
+                  <td>{f.ext}</td>
+                  <td>file</td>
+                </tr>
+              );
+            })}
+            <tr>
+              <td><b>Total</b></td>
+              <td className="num"><b>435 B</b></td>
+              <td></td>
+              <td><b>3 files</b></td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="note">Sizes are real: <code>fs.statSync</code> measured each file during the recorded run on {RECORDED.when}. Sorting only reorders the table — the numbers never change.</p>
+        <details>
+          <summary>See the scanner code</summary>
+          <pre>{"function scanDir(dir) {\n  return fs.readdirSync(dir).map(function (file) {\n    const filePath = path.join(dir, file);\n    const stat = fs.statSync(filePath);\n    return { name: file, size: stat.size, ext: path.extname(file) };\n  }).sort((a, b) => a.name.localeCompare(b.name));\n}\n\nfunction formatBytes(bytes) {\n  if (bytes < 1024) return bytes + \" B\";\n  return (bytes / 1024).toFixed(1) + \" KB\";\n}"}</pre>
+        </details>
+        <div className="codebox">{"node src/files.js"}</div>
+        <p className="note"><span className="pill rec" style={{ marginRight: "8px" }}>Recorded local run</span> <code>node src/files.js</code> returned:</p>
+        <div className="codebox">{JSON.stringify(RECORDED.scan, null, 2)}</div>
+      </div>
+
+      <ReviewedBar reviewed={props.reviewed} onReview={props.onReview} slug="files" next={{ path: "/dependencies", name: "Dependency hygiene" }} />
+    </div>
+  );
+}
+
+function DependenciesPage(props) {
+  const [includeNodeModules, setIncludeNodeModules] = useState(false);
+  const cleanBytes = RECORDED.project.totalBytes;
+  const shownBytes = cleanBytes;
+
+  return (
+    <div>
+      <div className="labelrow"><span>Exercise 06 · Dependency hygiene</span><span>Recorded local run</span></div>
+      <div className="hero-main" style={{ marginTop: "0" }}>
+        <p className="kicker">Exercise 06 · Dependency hygiene</p>
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Small project,<br /><span className="outline">clean repo.</span></h1>
+        <p className="sub">This project has no dependencies. Nothing installs, nothing extra is committed, and one .gitignore line keeps it that way.</p>
+        <p className="byline">Suman Sapkota · 202637609 · Computer Engineering</p>
+        <div className="chips">
+          <span className="chip"><b>0</b> dependencies</span>
+          <span className="chip"><b>0</b> packages added</span>
+          <span className="chip">.gitignore</span>
+        </div>
+      </div>
+
+      <div className="labelrow"><span>Clean vs with node_modules</span><span>Recorded local run</span></div>
+      <div className="card">
+        <div className="num"><span>Dependency hygiene</span><span className="pill rec">Recorded local run</span></div>
+        <h2>Compare the two states.</h2>
+        <p>Flip the switch. The bar does not move, because there is nothing to install — this project has zero dependencies.</p>
+        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "14px" }}>
+          <button className="btn" type="button" onClick={function () { setIncludeNodeModules(!includeNodeModules); }}>
+            Include node_modules: {includeNodeModules ? "On" : "Off"}
+          </button>
+        </div>
+        <div className="duo" style={{ marginTop: "18px" }}>
+          <div className="metric"><span>Clean project</span><b>18,696 B</b><span style={{ marginTop: "6px" }}>15 files · nothing to install</span></div>
+          <div className="metric"><span>With node_modules</span><b>18,696 B</b><span style={{ marginTop: "6px" }}>{includeNodeModules ? "0 B added — npm ci installed nothing" : "Switch it on to compare"}</span></div>
+        </div>
+        <div className="bar-row" style={{ marginTop: "18px" }}>
+          <span>Project size</span>
+          <div className="bar-outer"><div className="bar-inner" style={{ width: "100%" }}></div></div>
+          <span className="ms">{shownBytes.toLocaleString()} B</span>
+        </div>
+        <p className="note">A project with real dependencies grows here. This one has none, so the bar stays put. The lesson is the line below, not the size.</p>
+        <table className="tbl">
+          <thead><tr><th>Part of the project</th><th className="num">Size</th></tr></thead>
+          <tbody>
+            {RECORDED.project.byFolder.map(function (f) {
+              return (
+                <tr key={f.name}>
+                  <td style={{ fontFamily: "'JetBrains Mono', monospace" }}>{f.name}</td>
+                  <td className="num">{f.bytes.toLocaleString()} B</td>
+                </tr>
+              );
+            })}
+            <tr>
+              <td><b>Total</b></td>
+              <td className="num"><b>18,696 B · 15 files</b></td>
+            </tr>
+          </tbody>
+        </table>
+        <p className="note">Measured file by file during the recorded run. <code>recorded-results.json</code> is not in the total — it was written after the measurement.</p>
+      </div>
+
+      <div className="labelrow"><span>package.json · .gitignore</span><span>Real files</span></div>
+      <div className="card">
+        <div className="num"><span>Project files</span><span className="pill rec">Recorded local run</span></div>
+        <h2>What the project declares.</h2>
+        <p>The whole project fits in one small <code>package.json</code> with no dependencies, and one <code>.gitignore</code> line.</p>
+        <div className="codebox">{"{\n  \"name\": \"suman-week14-nodejs\",\n  \"version\": \"1.0.0\",\n  \"main\": \"src/server.js\",\n  \"type\": \"commonjs\",\n  \"scripts\": {\n    \"start\": \"node src/server.js\",\n    \"test\": \"node --test src/server.test.js\",\n    \"record\": \"node scripts/record.mjs\"\n  }\n}"}</div>
+        <div className="codebox">{"# .gitignore\nnode_modules/"}</div>
+        <div className="warn"><b>Why it matters.</b> node_modules is generated. Committing it wastes space, slows clones and hides real changes. Rebuild it exactly with <code>npm ci</code> from package-lock.json.</div>
+        <div className="codebox">{"npm ci\nnpm test\nnpm start"}</div>
+        <p className="note"><span className="pill rec" style={{ marginRight: "8px" }}>Recorded local run</span> <code>npm ci</code> on {RECORDED.when} reported: <code>{RECORDED.npmCi.output}</code> — 0 packages added, because the project declares no dependencies.</p>
+      </div>
+
+      <ReviewedBar reviewed={props.reviewed} onReview={props.onReview} slug="dependencies" next={null} />
+    </div>
+  );
+}
+
+function NotFoundPage() {
+  return (
+    <div>
+      <div className="labelrow"><span>404</span><span>Week 14 · Friday</span></div>
+      <div className="hero-main" style={{ marginTop: "0" }}>
+        <p className="kicker">404 · No such route</p>
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>This route<br /><span className="outline">does not exist.</span></h1>
+        <p className="sub">The address bar points to a page this lab does not have. Pick a page that exists below.</p>
+        <div className="hero-links">
+          <Link className="solid" to="/">Back to overview</Link>
+          <Link className="plain" to="/server">Open the server</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [reviewed, setReviewed] = useState([]);
+  function markReviewed(slug) {
+    if (reviewed.indexOf(slug) < 0) {
+      setReviewed(reviewed.concat([slug]));
+    }
+  }
+  const pct = Math.round((reviewed.length / 6) * 100);
+  return (
+    <HashRouter>
+      <ScrollToTop />
+      <div className="wrap">
+        <div className="topbar">
+          <div className="brand">Suman Sapkota <span>· Lab Archive</span></div>
+          <nav>
+            <NavLink exact to="/" activeClassName="now">Overview</NavLink>
+            <NavLink to="/server" activeClassName="now">Server</NavLink>
+            <NavLink to="/grades" activeClassName="now">Grades</NavLink>
+            <NavLink to="/reads" activeClassName="now">Reads</NavLink>
+            <NavLink to="/modules" activeClassName="now">Modules</NavLink>
+            <NavLink to="/files" activeClassName="now">Files</NavLink>
+            <NavLink to="/dependencies" activeClassName="now">Dependencies</NavLink>
+            <a href="../index.html">Coursework ↗</a>
+          </nav>
+        </div>
+        <div className="layout">
+          <aside className="sidebar">
+            <p className="side-kicker">Week 14 · Friday · Node.js</p>
+            <nav className="side-nav">
+              <NavLink exact to="/" activeClassName="now"><span>Overview</span><span className="num">00</span></NavLink>
+              {EXERCISES.map(function (ex) {
+                const done = reviewed.indexOf(ex.slug) >= 0;
+                return (
+                  <NavLink key={ex.slug} to={ex.path} activeClassName="now">
+                    <span>{ex.num} · {ex.name}</span>
+                    <span className="tick">{done ? "✓" : ""}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+            <div className="progress">
+              <p>{reviewed.length} of 6 exercises reviewed</p>
+              <div className="bar-outer"><div className="bar-inner" style={{ width: pct + "%" }}></div></div>
+              <p className="hint">Mark each exercise reviewed at the bottom of its page.</p>
+            </div>
+          </aside>
+          <main>
+            <Switch>
+              <Route exact path="/" render={function () { return <OverviewPage reviewed={reviewed} />; }} />
+              <Route exact path="/server" render={function () { return <ServerPage reviewed={reviewed} onReview={markReviewed} />; }} />
+              <Route exact path="/grades" render={function () { return <GradesPage reviewed={reviewed} onReview={markReviewed} />; }} />
+              <Route exact path="/reads" render={function () { return <ReadsPage reviewed={reviewed} onReview={markReviewed} />; }} />
+              <Route exact path="/modules" render={function () { return <ModulesPage reviewed={reviewed} onReview={markReviewed} />; }} />
+              <Route exact path="/files" render={function () { return <FilesPage reviewed={reviewed} onReview={markReviewed} />; }} />
+              <Route exact path="/dependencies" render={function () { return <DependenciesPage reviewed={reviewed} onReview={markReviewed} />; }} />
+              <Route component={NotFoundPage} />
+            </Switch>
+          </main>
+        </div>
+        <footer>
+          <span>Suman Sapkota / Week 14 Friday · Node.js</span>
+          <span className="f-links">
+            <a href="https://github.com/sumansapkota9/Suman-Sapkota">GitHub ↗</a>
+            <a href="week14-github-portfolio-index.html">Week 14 projects ↗</a>
+            <a href="../index.html">Back to coursework ↗</a>
+          </span>
+        </footer>
+      </div>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
