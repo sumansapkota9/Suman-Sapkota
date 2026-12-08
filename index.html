@@ -27,6 +27,8 @@ details[open] summary::before{ content:"▾ "; }
 .chip:hover{ border-color:var(--cobalt); }
 .chip.active{ background:var(--cobalt); color:#fff; border-color:var(--cobalt); }
 .group-label{ font-family:"JetBrains Mono",monospace; font-size:.78rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-2); margin:14px 0 0; }
+.new{ display:inline-block; font-family:"JetBrains Mono",monospace; font-size:.7rem; font-weight:600; letter-spacing:.06em; background:var(--sun); color:var(--ink); border-radius:999px; padding:3px 9px; margin-left:8px; vertical-align:middle; }
+.week-note{ margin:10px 2px 0; color:var(--ink-2); font-size:.9rem; line-height:1.5; }
 .viewport{ background:var(--white); border:1px solid var(--line); border-radius:16px; overflow:hidden; position:sticky; top:16px; }
 .bar{ background:var(--win); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:8px; }
 .dot{ width:11px; height:11px; border-radius:50%; }
@@ -176,7 +178,9 @@ const WEEKS = [
 { title: "Week 14", files: [
 { t: "GitHub-Powered Portfolio", p: "Week14/week14-github-portfolio-index.html" },
 { t: "GitHub Repository Explorer", p: "Week14/week14-explorer-index.html" },
-{ t: "React Fetch API Exercises", p: "Week14/week14-fetch-api-exercises-index.html" } ] }
+{ t: "React Fetch API Exercises", p: "Week14/week14-fetch-api-exercises-index.html" } ] },
+{ title: "Week 14 Friday", isNew: true, note: "Run JavaScript on the server: an HTTP server, a grade calculator, sync and async file reading, CommonJS exports, a directory scanner, and dependency hygiene.", files: [
+{ t: "Node.js Lab", p: "Week14/week14-nodejs-index.html" } ] }
 ];
 const weeksEl = document.getElementById('weeks');
 const frame = document.getElementById('frame');
@@ -193,7 +197,19 @@ const d = document.createElement('details');
 if (wi === 0) d.open = true;
 const s = document.createElement('summary');
 s.textContent = w.title;
+if (w.isNew) {
+const nb = document.createElement('span');
+nb.className = 'new';
+nb.textContent = 'NEW';
+s.appendChild(nb);
+}
 d.appendChild(s);
+if (w.note) {
+const n = document.createElement('p');
+n.className = 'week-note';
+n.textContent = w.note;
+d.appendChild(n);
+}
 function addChips(chips, files) {
 files.forEach(f => {
 const idx = flat.length;
